@@ -23,7 +23,8 @@ src/ (Vite + React + TypeScript + Tailwind, rein statisch)
   lib/scoring/         reine Funktionen, Vitest-getestet: aroma, taste, texture, culinary, combine, labels
   lib/search.ts        fehlertolerante Suche (Umlaute, Synonyme, Präfix, Damerau-Levenshtein)
   lib/router.ts        Hash-Router; lib/store.ts localStorage (Merkliste, zuletzt, Theme); lib/tips.ts Hinweise aus Regeln
-  pages/               Start, Zutat (Partnerliste), Paar/Vergleich, Merkliste, Methodik
+  lib/kombi.ts         Kombination aus 3–5 Zutaten: Gesamtwert, Balance-Hinweise, Vorschläge
+  pages/               Start, Zutat (Partnerliste), Paar, Kombinieren, Merkliste, Methodik
   components/          Layout, SearchBox, PartnerCard, ScoreRing, Breakdown, RadarChart (SVG), SharedCompounds,
                        TasteCompare, InfoBox, Badges
 ```
@@ -44,8 +45,8 @@ z. B. stand Comté ohne Rezeptdaten auf Platz 1 bei Erdbeere.)
 
 *A_mol – molekulare Überlappung.* Nur geruchsaktive, spezifische Verbindungen (FlavorDB-Basisset entfernt).
 Gewicht je Verbindung c: w_c = r_c · idf_c mit
-- r_c = Relevanz aus der Geruchsschwelle (log-skaliert auf [0,2; 1]); ohne Schwelle 0,5 – derzeit für alle Stoffe,
-  da PubChem nicht abrufbar war,
+- r_c = Relevanz aus der Geruchsschwelle in Wasser (log-skaliert auf [0,2; 1]); ohne Schwelle 0,5 – derzeit für
+  1 238 von 1 267 Stoffen (PubChem nennt überwiegend Luftwerte, die nicht vergleichbar sind),
 - idf_c = ln(N / df_c) (Spezifität: allgegenwärtige Stoffe zählen weniger).
 
 A_roh = Σ_{c ∈ a∩b} w_c / √(Σ_{c∈a} w_c · Σ_{c∈b} w_c) (gewichteter Ochiai-Koeffizient); A_mol = Perzentilrang unter allen Paaren.
@@ -99,5 +100,6 @@ Paare mit A ≥ 0,80 **und** seltener gemeinsamer Verwendung (≤ 2 gemeinsame R
   und obere 15 % bei Basilikum; Tomate–Mozzarella, Kakao–Vanille, Karotte–Ingwer, Kaffee–Kakao, Mango–Limette weit oben.
 - **Reproduktion von Ahn et al.:** In nordamerikanischen Rezepten ist die rezeptgewichtete Aromaüberlappung deutlich
   höher als im Mittel aller Paare (0,58 vs. 0,52), in ostasiatischen nicht (0,51).
-- **Erdbeere–Basilikum** landet nicht hoch: FlavorDB führt für Erdbeere kein Linalool und für Basilikum kein Methylcinnamat,
-  und das Paar war in den Rezepten von ≈ 2010 selten (8 statt ≈ 72 erwarteten). Der Test hält das als Hypothese fest.
+- **Erdbeere–Basilikum** landet nicht hoch: Linalool (Erdbeere) und (E)-Methylcinnamat (Basilikum) fehlten in FlavorDB und
+  sind jetzt mit Literaturbeleg ergänzt. Das Paar war in den Rezepten von ≈ 2010 aber selten (8 statt ≈ 72 erwarteten).
+  Der Test hält das als Hypothese fest.
