@@ -19,8 +19,17 @@ Hinweis: `vorrat.html` ist eine ältere, eigenständige App im selben Repo und g
 - `npm run dev` – Dev-Server (Vite)
 - `npm run build` – Typprüfung + Produktions-Build nach `dist/`
 - `npm test` – Unit-Tests (Vitest)
-- `python3 pipeline/build.py` – Daten laden (mit Cache) und `public/data/*.json` erzeugen
-- `python3 pipeline/validate.py` – Daten auf Lücken/Unplausibles prüfen
+- `python3 pipeline/fetch_static.py` – Ahn-et-al.-SI und USDA FDC nach `pipeline/raw/` laden
+- `python3 pipeline/fetch_flavordb.py` – FlavorDB-Einträge laden (gedrosselt, gecacht)
+- `python3 pipeline/fetch_pubchem.py` – optional Geruchsschwellen (bricht bei Drosselung ab)
+- `python3 pipeline/build.py` – `public/data/*.json` aus den Rohdaten erzeugen
+- `python3 pipeline/validate.py` – Daten auf Lücken/Unplausibles prüfen (`--streng`: Warnungen = Fehler)
+- `python3 -m unittest pipeline/test_pipeline.py` – Tests der Pipeline-Hilfsfunktionen
+
+## Datenpflege
+- Zutaten: `pipeline/mapping/zutaten.csv`, FDC-Zuordnung: `pipeline/mapping/fdc.csv`,
+  kuratierte Sensorik (0–3): `pipeline/kuratiert/sensorik.csv`, Deskriptor-Übersetzungen: `pipeline/mapping/deskriptoren_de.csv`
+- `pipeline/raw/` ist gitignored (Cache); `public/data/` wird committet.
 
 ## Regeln
 - **Keine erfundenen Daten.** Jeder Wert hat eine Quelle. Kuratierte Einschätzungen werden mit `"herkunft": "kuratiert"`

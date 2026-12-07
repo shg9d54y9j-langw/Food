@@ -1,0 +1,279 @@
+slug,name_de,synonyme,kategorie,flavordb_id,ahn
+tomate,Tomate,Paradeiser|Tomaten,Gemüse,364,tomato|tomato_juice
+kirschtomate,Kirschtomate,Cocktailtomate|Cherrytomate,Gemüse,446,
+paprika,Paprika,Gemüsepaprika|Peperoni süß,Gemüse,362,bell_pepper|green_bell_pepper
+jalapeno,Jalapeño,Chili|Jalapeno,Gemüse,389,
+habanero,Habanero,Chinense-Chili|Scotch Bonnet,Gemüse,468,
+aubergine,Aubergine,Melanzani|Eierfrucht,Gemüse,387,
+zucchini,Zucchini,Zucchetti,Gemüse,968,zucchini
+gurke,Gurke,Salatgurke,Gemüse,366,cucumber
+kuerbis,Kürbis,Speisekürbis,Gemüse,209,pumpkin|squash
+butternut,Butternut-Kürbis,Butternut,Gemüse,526,
+zwiebel,Zwiebel,Zwiebeln|Speisezwiebel,Gemüse,348,onion
+rote_zwiebel,Rote Zwiebel,rote Zwiebeln,Gemüse,409,
+schalotte,Schalotte,Schalotten,Gemüse,349,shallot
+lauch,Lauch,Porree,Gemüse,345,leek
+fruehlingszwiebel,Frühlingszwiebel,Lauchzwiebel|Jungzwiebel,Gemüse,472,scallion
+knoblauch,Knoblauch,Knofel,Gemüse,259,garlic
+schnittlauch,Schnittlauch,,Kräuter,343,chive
+karotte,Karotte,Möhre|Mohrrübe|Gelbe Rübe,Gemüse,368,carrot
+pastinake,Pastinake,,Gemüse,369,parsnip
+rote_bete,Rote Bete,Rote Rübe|Rande,Gemüse,367,beet
+sellerie,Sellerie,Staudensellerie|Knollensellerie,Gemüse,329,celery
+fenchel,Fenchel,Fenchelknolle,Gemüse,257,fennel
+radieschen,Radieschen,Rettich,Gemüse,357,radish
+steckruebe,Steckrübe,Kohlrübe,Gemüse,360,rutabaga
+weisse_ruebe,Weiße Rübe,Mairübe|Speiserübe,Gemüse,358,turnip
+kartoffel,Kartoffel,Erdapfel|Kartoffeln,Gemüse,373,potato
+suesskartoffel,Süßkartoffel,Batate,Gemüse,370,sweet_potato
+topinambur,Topinambur,Erdbirne,Gemüse,573,
+maniok,Maniok,Cassava|Yuca,Gemüse,372,cassava
+spargel,Spargel,Grünspargel|Weißspargel,Gemüse,371,asparagus
+artischocke,Artischocke,,Gemüse,157,artichoke
+brokkoli,Brokkoli,Broccoli,Gemüse,351,broccoli
+blumenkohl,Blumenkohl,Karfiol,Gemüse,354,cauliflower
+rosenkohl,Rosenkohl,Kohlsprossen,Gemüse,352,brussels_sprout
+weisskohl,Weißkohl,Kraut|Kohl|Weißkraut,Gemüse,353,cabbage
+gruenkohl,Grünkohl,Kale,Gemüse,576,kale
+kohlrabi,Kohlrabi,,Gemüse,359,kohlrabi
+pak_choi,Pak Choi,Pak Choy|Chinakohl,Gemüse,476,chinese_cabbage
+spinat,Spinat,Blattspinat,Gemüse,396,
+mangold,Mangold,,Gemüse,382,
+kopfsalat,Kopfsalat,Salat|Blattsalat,Gemüse,346,lettuce
+endivie,Endivie,Endiviensalat,Gemüse,344,endive
+chicoree,Chicorée,Zichorie|Radicchio,Gemüse,303,chicory
+rucola,Rucola,Rauke,Kräuter,423,
+brunnenkresse,Brunnenkresse,Kresse,Kräuter,313,watercress
+feldsalat,Feldsalat,Vogerlsalat|Rapunzel,Gemüse,539,
+erbse,Erbse,Erbsen|Zuckerschote,Hülsenfrüchte,288,pea
+gruene_bohne,Grüne Bohne,Fisole|Brechbohne,Gemüse,342,
+okra,Okra,,Gemüse,347,okra
+mais,Mais,Zuckermais|Kukuruz,Getreide,59,corn
+bambussprossen,Bambussprossen,,Gemüse,505,
+meerrettich,Meerrettich,Kren,Gewürze,355,horseradish
+wasabi,Wasabi,,Gewürze,361,wasabi
+bittergurke,Bittergurke,Bittermelone|Karela,Gemüse,378,
+apfel,Apfel,Äpfel,Obst,162,apple
+birne,Birne,Birnen,Obst,202,pear
+quitte,Quitte,,Obst,210,quince
+aprikose,Aprikose,Marille,Obst,164,apricot
+pfirsich,Pfirsich,Nektarine,Obst,201,peach|nectarine
+pflaume,Pflaume,Zwetschge|Zwetschke,Obst,207,plum|japanese_plum
+kirsche,Kirsche,Süßkirsche,Beeren,224,cherry
+sauerkirsche,Sauerkirsche,Weichsel|Amarelle,Beeren,226,sour_cherry
+erdbeere,Erdbeere,Erdbeeren,Beeren,234,strawberry
+himbeere,Himbeere,Himbeeren,Beeren,233,raspberry
+brombeere,Brombeere,Brombeeren,Beeren,222,blackberry
+heidelbeere,Heidelbeere,Blaubeere|Kulturheidelbeere,Beeren,223,blueberry
+cranberry,Cranberry,Moosbeere,Beeren,229,cranberry
+preiselbeere,Preiselbeere,,Beeren,231,lingonberry
+schwarze_johannisbeere,Schwarze Johannisbeere,Cassis|Ribisel schwarz,Beeren,174,black_currant
+rote_johannisbeere,Rote Johannisbeere,Ribisel,Beeren,175,currant
+stachelbeere,Stachelbeere,,Beeren,230,
+holunder,Holunderbeere,Holler|Holunder,Beeren,179,elderberry
+sanddorn,Sanddorn,,Beeren,128,
+hagebutte,Hagebutte,,Beeren,622,
+weintraube,Weintraube,Traube|Trauben,Obst,182,grape|concord_grape|muscat_grape
+rosine,Rosine,Rosinen|Sultanine,Obst,212,raisin
+feige,Feige,Feigen,Obst,181,fig
+dattel,Dattel,Datteln,Obst,177,date
+banane,Banane,,Obst,167,banana
+ananas,Ananas,,Obst,206,pineapple
+mango,Mango,,Obst,190,mango
+papaya,Papaya,,Obst,196,papaya
+maracuja,Maracuja,Passionsfrucht,Obst,198,passion_fruit
+kiwi,Kiwi,,Obst,186,kiwi
+litschi,Litschi,Lychee,Obst,187,litchi
+guave,Guave,,Obst,183,guava
+granatapfel,Granatapfel,,Obst,394,
+kaki,Kaki,Persimone|Sharon,Obst,421,
+melone,Honigmelone,Melone|Zuckermelone,Obst,191,melon
+kokosnuss,Kokosnuss,Kokos,Obst,172,coconut|coconut_oil
+avocado,Avocado,,Obst,165,avocado
+durian,Durian,Stinkfrucht,Obst,178,durian
+tamarinde,Tamarinde,,Obst,218,tamarind
+sternfrucht,Sternfrucht,Karambole,Obst,217,
+rhabarber,Rhabarber,,Gemüse,263,rhubarb
+zitrone,Zitrone,Zitronensaft|Zitronenschale,Zitrus,240,lemon|lemon_juice|lemon_peel
+limette,Limette,Limone|Limettensaft,Zitrus,241,lime|lime_juice
+orange,Orange,Apfelsine|Orangensaft,Zitrus,194,orange|orange_juice|orange_peel
+bitterorange,Bitterorange,Pomeranze,Zitrus,195,bitter_orange
+mandarine,Mandarine,Clementine,Zitrus,242,mandarin|mandarin_peel
+grapefruit,Grapefruit,Pampelmuse,Zitrus,238,grapefruit
+bergamotte,Bergamotte,,Zitrus,236,bergamot
+kumquat,Kumquat,Zwergorange,Zitrus,239,kumquat
+pomelo,Pomelo,Pampelmuse groß,Zitrus,418,
+basilikum,Basilikum,Basilie,Kräuter,250,basil
+koriander,Koriander,Koriandergrün|Cilantro,Kräuter,254,cilantro|coriander
+petersilie,Petersilie,Peterli,Kräuter,338,parsley
+dill,Dill,,Kräuter,256,dill
+minze,Minze,Pfefferminze|Nana-Minze,Kräuter,262,mint|peppermint|spearmint
+thymian,Thymian,,Kräuter,269,thyme
+rosmarin,Rosmarin,,Kräuter,264,rosemary
+salbei,Salbei,,Kräuter,265,sage
+oregano,Oregano,Dost,Kräuter,337,oregano
+majoran,Majoran,,Kräuter,335,marjoram
+estragon,Estragon,,Kräuter,268,tarragon
+kerbel,Kerbel,,Kräuter,253,chervil
+liebstoeckel,Liebstöckel,Maggikraut,Kräuter,116,lovage
+lorbeer,Lorbeer,Lorbeerblatt,Kräuter,305,bay|laurel
+zitronenmelisse,Zitronenmelisse,Melisse,Kräuter,260,balm
+zitronengras,Zitronengras,Lemongras,Kräuter,113,lemongrass
+lavendel,Lavendel,,Kräuter,160,lavender
+bohnenkraut,Bohnenkraut,,Kräuter,444,savory
+sauerampfer,Sauerampfer,,Kräuter,443,
+curryblatt,Curryblatt,Curryblätter,Kräuter,385,
+borretsch,Borretsch,Gurkenkraut,Kräuter,413,
+kapern,Kapern,,Gewürze,414,
+schwarzer_pfeffer,Schwarzer Pfeffer,Pfeffer,Gewürze,339,black_pepper|pepper
+weisser_pfeffer,Weißer Pfeffer,,Gewürze,399,
+zimt,Zimt,Ceylon-Zimt|Kassia,Gewürze,330,cinnamon
+nelke,Gewürznelke,Nelke|Nelken,Gewürze,331,clove
+muskat,Muskatnuss,Muskat,Gewürze,336,nutmeg
+macis,Macis,Muskatblüte,Gewürze,334,mace
+piment,Piment,Nelkenpfeffer|Allspice,Gewürze,375,pimenta
+kardamom,Kardamom,,Gewürze,327,cardamom
+sternanis,Sternanis,,Gewürze,325,star_anise
+anis,Anis,,Gewürze,323,anise|anise_seed
+kuemmel,Kümmel,,Gewürze,326,caraway
+kreuzkuemmel,Kreuzkümmel,Cumin,Gewürze,332,cumin
+ingwer,Ingwer,,Gewürze,333,ginger
+kurkuma,Kurkuma,Gelbwurz,Gewürze,341,turmeric
+safran,Safran,,Gewürze,340,saffron
+vanille,Vanille,Vanilleschote,Gewürze,245,vanilla
+bockshornklee,Bockshornklee,,Gewürze,258,fenugreek
+asant,Asant,Asafoetida|Teufelsdreck,Gewürze,376,
+ajowan,Ajowan,Königskümmel,Gewürze,381,
+senf,Senf,Senfsaat,Gewürze,356,mustard
+suessholz,Süßholz,Lakritz,Gewürze,261,licorice
+hopfen,Hopfen,,Sonstiges,304,hop
+butter,Butter,,Milchprodukte,60,butter
+sahne,Sahne,Rahm|Obers,Milchprodukte,780,cream
+milch,Milch,Vollmilch,Milchprodukte,88,milk
+buttermilch,Buttermilch,,Milchprodukte,61,buttermilk
+joghurt,Joghurt,Jogurt,Milchprodukte,94,yogurt
+kefir,Kefir,,Milchprodukte,820,
+ghee,Ghee,Butterschmalz,Milchprodukte,87,
+frischkaese,Frischkäse,,Käse,68,cream_cheese
+huettenkaese,Hüttenkäse,Cottage Cheese,Käse,67,cottage_cheese
+ricotta,Ricotta,,Käse,405,
+mozzarella,Mozzarella,,Käse,75,mozzarella_cheese
+parmesan,Parmesan,Parmigiano,Käse,78,parmesan_cheese
+pecorino,Pecorino,Romano,Käse,80,romano_cheese
+cheddar,Cheddar,,Käse,65,cheddar_cheese
+emmentaler,Emmentaler,Schweizer Käse,Käse,70,emmental_cheese|swiss_cheese
+gruyere,Gruyère,Greyerzer,Käse,73,gruyere_cheese
+comte,Comté,,Käse,66,
+camembert,Camembert,Brie,Käse,64,camembert_cheese
+blauschimmelkaese,Blauschimmelkäse,Gorgonzola|Roquefort|Blue Cheese,Käse,63,blue_cheese|roquefort_cheese
+feta,Feta,Schafskäse,Käse,71,feta_cheese
+ziegenkaese,Ziegenkäse,,Käse,72,goat_cheese
+provolone,Provolone,,Käse,79,provolone_cheese
+paneer,Paneer,,Käse,402,
+ei,Ei,Eier|Hühnerei,Sonstiges,0,egg
+rind,Rindfleisch,Rind,Fleisch,270,beef|roasted_beef
+schwein,Schweinefleisch,Schwein,Fleisch,278,pork|roasted_pork
+schinken,Schinken,,Fleisch,274,ham
+huhn,Hähnchen,Huhn|Hühnerfleisch|Poulet,Fleisch,272,chicken
+pute,Pute,Truthahn,Fleisch,280,turkey
+lamm,Lamm,Lammfleisch,Fleisch,275,lamb
+ente,Ente,,Fleisch,551,
+wildschwein,Wildschwein,,Fleisch,515,
+reh_hirsch,Hirsch,Reh|Wild,Fleisch,686,
+kaninchen,Kaninchen,Hase,Fleisch,690,
+wachtel,Wachtel,,Fleisch,700,
+lachs,Lachs,,Fisch,156,salmon
+raeucherlachs,Räucherfisch,Räucherlachs,Fisch,155,smoked_fish|smoked_salmon
+magerer_fisch,Magerer Seefisch,Kabeljau|Dorsch|Schellfisch|Seelachs|Weißfisch,Fisch,153,cod|haddock
+fisch,Fisch (allgemein),Fisch,Fisch,151,fish
+thunfisch,Thunfisch,Thun,Fisch,755,tuna
+fetter_fisch,Fetter Seefisch,Hering|Makrele|Sardine|Matjes,Fisch,152,herring|mackerel
+sardelle,Sardelle,Anchovis,Fisch,720,
+forelle,Forelle,Regenbogenforelle,Fisch,620,
+aal,Aal,,Fisch,552,eel
+bonito,Bonito,Katsuobushi,Fisch,148,katsuobushi
+kaviar,Kaviar,Rogen,Fisch,149,caviar|sturgeon_caviar
+garnele,Garnele,Shrimps|Crevette|Gambas,Meeresfrüchte,145,shrimp|prawn
+hummer,Hummer,,Meeresfrüchte,139,lobster
+krabbe,Krabbe,Taschenkrebs,Meeresfrüchte,135,crab
+muschel_jakob,Jakobsmuschel,,Meeresfrüchte,143,scallop
+auster,Auster,,Meeresfrüchte,141,oyster
+venusmuschel,Venusmuschel,Muschel,Meeresfrüchte,134,clam
+tintenfisch,Tintenfisch,Calamari|Kalmar,Meeresfrüchte,147,squid
+oktopus,Oktopus,Krake,Meeresfrüchte,538,octopus
+kombu,Kombu,Seetang|Kelp,Meeresfrüchte,750,kelp|seaweed
+nori,Nori,Purpurtang,Meeresfrüchte,705,
+wakame,Wakame,,Meeresfrüchte,706,
+champignon,Champignon,Pilz|Pilze,Pilze,246,mushroom
+shiitake,Shiitake,,Pilze,704,shiitake
+trueffel,Trüffel,,Pilze,247,truffle
+pfifferling,Pfifferling,Eierschwammerl,Pilze,723,
+morchel,Morchel,,Pilze,856,
+austernpilz,Austernpilz,Austernseitling,Pilze,709,
+enoki,Enoki,,Pilze,707,enokidake
+reis,Reis,,Getreide,55,rice|brown_rice
+basmati,Basmatireis,Basmati,Getreide,404,
+weizen,Weizen,Weizenmehl,Getreide,452,wheat|whole_grain_wheat_flour
+roggen,Roggen,Roggenmehl,Getreide,320,rye_flour
+roggenbrot,Roggenbrot,Schwarzbrot,Getreide,3,rye_bread
+weissbrot,Weißbrot,Brot,Getreide,5,white_bread|bread
+sauerteig,Sauerteig,,Getreide,486,
+hafer,Hafer,Haferflocken,Getreide,54,oat|oatmeal
+gerste,Gerste,Graupen,Getreide,51,barley
+malz,Malz,,Getreide,53,malt
+buchweizen,Buchweizen,,Getreide,251,buckwheat
+quinoa,Quinoa,,Getreide,616,
+popcorn,Popcorn,,Getreide,58,popcorn
+nudeln,Nudeln,Pasta|Teigwaren,Getreide,484,macaroni|egg_noodle
+bohne,Weiße Bohne,Bohnen,Hülsenfrüchte,284,bean
+kidneybohne,Kidneybohne,,Hülsenfrüchte,286,kidney_bean|red_kidney_bean
+kichererbse,Kichererbse,,Hülsenfrüchte,417,chickpea
+linse,Linse,Linsen,Hülsenfrüchte,429,lentil
+sojabohne,Sojabohne,Edamame,Hülsenfrüchte,289,soybean
+mungbohne,Mungbohne,,Hülsenfrüchte,457,mung_bean
+adzukibohne,Adzukibohne,Azukibohne,Hülsenfrüchte,455,red_bean
+tofu,Tofu,,Hülsenfrüchte,823,
+mandel,Mandel,Mandeln,Nüsse & Samen,281,almond|roasted_almond
+haselnuss,Haselnuss,,Nüsse & Samen,293,hazelnut|roasted_hazelnut
+walnuss,Walnuss,Baumnuss,Nüsse & Samen,297,walnut
+pekannuss,Pekannuss,Pecan,Nüsse & Samen,296,pecan|roasted_pecan
+erdnuss,Erdnuss,Erdnüsse,Nüsse & Samen,287,peanut|roasted_peanut
+cashew,Cashew,Cashewkern,Nüsse & Samen,411,cashew
+pistazie,Pistazie,,Nüsse & Samen,439,pistachio
+macadamia,Macadamia,,Nüsse & Samen,294,macadamia_nut
+paranuss,Paranuss,,Nüsse & Samen,282,
+esskastanie,Esskastanie,Marone|Maroni,Nüsse & Samen,416,
+sesam,Sesam,Sesamsaat,Nüsse & Samen,299,sesame_seed|roasted_sesame_seed|black_sesame_seed
+mohn,Mohn,,Nüsse & Samen,395,
+leinsamen,Leinsamen,,Nüsse & Samen,388,
+schwarzkuemmel,Schwarzkümmel,Nigella,Gewürze,392,
+kakao,Kakao,Kakaopulver,Sonstiges,283,cocoa|cacao
+schokolade,Schokolade,,Sonstiges,817,
+kaffee,Kaffee,,Getränke,46,coffee
+schwarztee,Schwarzer Tee,Tee,Getränke,48,black_tea|tea
+gruentee,Grüner Tee,Matcha,Getränke,49,green_tea
+mate,Mate,,Getränke,47,mate
+rotwein,Rotwein,,Getränke,39,red_wine|cabernet_sauvignon_wine
+weisswein,Weißwein,,Getränke,45,white_wine
+sekt,Sekt,Champagner,Getränke,35,champagne_wine
+sherry,Sherry,,Getränke,42,sherry
+portwein,Portwein,,Getränke,38,port_wine
+sake,Sake,Reiswein,Getränke,41,sake
+bier,Bier,,Getränke,9,beer
+cidre,Cidre,Apfelwein|Most,Getränke,36,cider
+rum,Rum,,Getränke,24,rum|jamaican_rum
+whisky,Whisky,Whiskey|Bourbon,Getränke,25,whiskey|bourbon_whiskey
+cognac,Cognac,Weinbrand,Getränke,17,cognac|brandy
+gin,Gin,,Getränke,23,gin
+honig,Honig,,Sonstiges,315,honey
+ahornsirup,Ahornsirup,,Sonstiges,803,maple_syrup
+melasse,Melasse,Zuckerrübensirup,Sonstiges,908,cane_molasses
+olive,Olive,Oliven|Olivenöl,Sonstiges,307,olive|olive_oil
+sojasauce,Sojasauce,Shoyu,Sonstiges,291,soy_sauce
+miso,Miso,,Sonstiges,822,
+essig,Essig,Weinessig,Sonstiges,322,vinegar
+apfelessig,Apfelessig,,Sonstiges,383,
+erdnussbutter,Erdnussbutter,,Nüsse & Samen,318,peanut_butter
+rose,Rose,Rosenwasser,Sonstiges,161,rose
+jasmin,Jasmin,,Sonstiges,159,jasmine
+kamille,Kamille,,Sonstiges,102,chamomile

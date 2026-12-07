@@ -1,0 +1,81 @@
+# Food Pairing – wissenschaftlich fundiert
+
+Statische Web-App (Deutsch): Ein Lebensmittel suchen und passende Partner mit einem Score von 0–100 erhalten,
+inklusive ungewöhnlicher Kombinationen. Jeder Score ist aufgeschlüsselt und mit Quellen belegt.
+
+> Hinweis: `vorrat.html` ist eine ältere, eigenständige App in diesem Repository und gehört nicht zu diesem Projekt.
+
+## Schnellstart
+
+```bash
+# Daten (einmalig bzw. nach Änderungen an pipeline/mapping oder pipeline/kuratiert)
+python3 pipeline/fetch_static.py      # Ahn et al. 2011 (SI) + USDA FDC SR Legacy
+python3 pipeline/fetch_flavordb.py    # FlavorDB-Einträge, gedrosselt (≈ 15 min, gecacht)
+python3 pipeline/fetch_pubchem.py     # optional: Geruchsschwellen (bricht bei PubChem-Drosselung ab)
+python3 pipeline/build.py             # erzeugt public/data/*.json
+python3 pipeline/validate.py          # prüft Daten (Exit-Code 1 bei Fehlern, --streng: auch bei Warnungen)
+```
+
+Frontend-Befehle (`npm run dev`, `npm run build`, `npm test`) folgen in Phase 3.
+
+## Methodik
+
+### Datengrundlage je Zutat
+
+| Merkmal | Quelle | Kennzeichnung |
+|---|---|---|
+| Flüchtige Aromastoffe (PubChem-CID) mit Geruchsdeskriptoren | FlavorDB (`flavor_profile`, `fema_flavor_profile`, `odor`), Deskriptoren ins Deutsche übersetzt (`pipeline/mapping/deskriptoren_de.csv`) | Quelle FlavorDB |
+| Geruchsschwelle | PubChem „Odor Threshold“ (nur wenn abrufbar und eindeutig in Wasser angegeben) | Wert + Quelle je Stoff, sonst `null` |
+| süß / salzig / Fett | USDA FDC SR Legacy: Zucker gesamt, Natrium, Fett gesamt → Stufen 0–3 | `geschmack_herkunft` = „USDA FDC …“ |
+| sauer, bitter, umami, Textur, trigeminale Reize (und süß/salzig/Fett ohne passende FDC-Daten) | eigene Einschätzung, Skala 0–3 | `"kuratiert"` – in der App als „Kuratierte Einschätzung“ ausgewiesen |
+| Rezept-Ko-Vorkommen | Ahn et al. 2011, 56 498 Rezepte (Allrecipes, Epicurious, Menupan) mit Küchenregion | Quelle Ahn et al. |
+
+Filterregeln in `pipeline/build.py`:
+
+- Nur **geruchsaktiv beschriebene** Moleküle zählen (mindestens ein Geruchsdeskriptor, nicht nur Geschmackswörter wie „bitter“),
+  Molmasse ≤ 350 g/mol als Näherung für Flüchtigkeit.
+- **FlavorDB-Basisset entfernt:** Moleküle, die ≥ 50 % aller Zutaten zugeordnet sind, sind ein Datenbank-Artefakt
+  (z. B. Maltose und D-Milchsäure beim Hering) und werden ignoriert. Danach korreliert unsere Zahl geteilter
+  Verbindungen deutlich mit Ahn et al. (Spearman ρ ≈ 0,63 statt 0,08).
+- Zutaten mit < 5 spezifischen Aromastoffen behalten nur bei ≥ 20 Rezepten einen Platz, dann ohne Aroma-Score.
+- FDC-Zuckergehalt wird bei Milchprodukten, Käse, Fisch, Fleisch und Meeresfrüchten nicht als Süße gewertet
+  (Laktose ist wenig süß; Süße von Meeresfrüchten stammt überwiegend von Aminosäuren). Bei Gewürzen und Kräutern
+  werden FDC-Werte gar nicht genutzt, da Nährwerte je 100 g nicht der verwendeten Menge entsprechen.
+
+### Score
+
+Siehe `docs/ARCHITEKTUR.md` (Formel, Gewichte, Evidenz-Labels, Überraschungs-Modus). Implementierung und Tests folgen in Phase 2.
+
+### Grenzen
+
+- Echte OAV (Konzentration ÷ Schwelle) sind nicht möglich: FlavorDB nennt keine Konzentrationen, FooDB ist hinter einer
+  Bot-Sperre. Die Aromaüberlappung gewichtet daher nach Spezifität (und Geruchsschwelle, wo verfügbar).
+- Die Shared-Compound-Hypothese gilt nicht universell: Ahn et al. fanden sie in nordamerikanischen und westeuropäischen
+  Rezepten bestätigt, in ostasiatischen Rezepten dagegen eher gemieden.
+- Kuratierte Werte sind grobe Einschätzungen (0–3) und keine Messungen.
+- Die App macht keine Gesundheits- oder Allergieaussagen.
+
+## Datenquellen und Lizenzen
+
+| Quelle | Lizenz | Verwendung |
+|---|---|---|
+| FlavorDB – Garg N. et al. (2018) *Nucleic Acids Res.* 46:D1210, doi:10.1093/nar/gkx957 | CC BY-NC-SA 3.0 | Aromastoffe, Deskriptoren |
+| Ahn Y.-Y. et al. (2011) *Flavor network and the principles of food pairing.* Sci. Rep. 1:196, doi:10.1038/srep00196 | CC BY-NC-SA 3.0 (Artikel; Seite nicht direkt prüfbar, siehe `docs/DATENQUELLEN.md`) | Rezepte, Methodik |
+| USDA FoodData Central, SR Legacy (2018) | CC0 1.0 | Zucker, Natrium, Fett, Koffein |
+| PubChem (NCBI) | überwiegend gemeinfrei, Quelle je Wert | Geruchsschwellen (optional) |
+
+**Die Daten in `public/data/` sind abgeleitete Werke und stehen unter CC BY-NC-SA 3.0 – nur nichtkommerzielle Nutzung,
+Namensnennung, Weitergabe unter gleichen Bedingungen.** Nicht genutzte Quellen und Gründe: `docs/DATENQUELLEN.md`.
+
+## Weitere Zutaten ergänzen
+
+1. **FlavorDB-ID finden:** `pipeline/raw/flavordb_entities.json` enthält alle 936 Einträge (`entity_id`, `entity_alias_readable`).
+2. **Zeile in `pipeline/mapping/zutaten.csv`** ergänzen: `slug,name_de,synonyme(|-getrennt),kategorie,flavordb_id,ahn`.
+   Für `ahn` die Zutatennamen aus `pipeline/raw/srep00196-s3.csv` verwenden (mehrere mit `|`), oder leer lassen.
+3. **Optional `pipeline/mapping/fdc.csv`:** exakte FDC-Beschreibung aus `pipeline/raw/fdc_sr/food.csv`.
+4. **Pflicht `pipeline/kuratiert/sensorik.csv`:** Stufen 0–3 für alle 12 Spalten. Diese Werte gelten als kuratiert und
+   werden so angezeigt – bitte nur nach bestem Wissen und nicht raten.
+5. `python3 pipeline/fetch_flavordb.py && python3 pipeline/build.py && python3 pipeline/validate.py`
+   und Warnungen prüfen (z. B. FDC-Stufe weicht stark von der Einschätzung ab, identisches Aromaprofil, wenige Rezepte).
+6. Neue englische Deskriptoren meldet `pipeline/raw/unuebersetzte_deskriptoren.txt` → in `deskriptoren_de.csv` übersetzen
+   (`—` blendet nicht aussagekräftige Wörter aus).
