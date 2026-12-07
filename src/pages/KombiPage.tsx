@@ -137,7 +137,7 @@ function KombiView({ z, onSetze, versteckt }: { z: string[]; onSetze: (z: string
       </section>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-[2rem] border border-line bg-surface p-5 sm:p-7">
+        <section className="min-w-0 rounded-[2rem] border border-line bg-surface p-5 sm:p-7">
           <h2 className="text-xl font-bold">Alle Paare</h2>
           <ul className="mt-4 divide-y divide-line">
             {k.paare.map((r) => (
@@ -152,10 +152,10 @@ function KombiView({ z, onSetze, versteckt }: { z: string[]; onSetze: (z: string
           </ul>
         </section>
 
-        <section className="rounded-[2rem] border border-line bg-surface p-5 sm:p-7">
+        <section className="min-w-0 rounded-[2rem] border border-line bg-surface p-5 sm:p-7">
           <h2 className="text-xl font-bold">Balance auf dem Teller</h2>
           <p className="mt-1 text-sm text-ink-2">Stärkste Ausprägung je Eigenschaft unter den Zutaten (Skala 0–3).</p>
-          <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
+          <div className="mt-4 grid grid-cols-1 gap-x-6 gap-y-2 text-sm min-[420px]:grid-cols-2">
             {[...GESCHMACK.map((g) => [GESCHMACK_NAME[g], k.geschmack[g]] as const), ...TEXTUR.map((t) => [TEXTUR_NAME[t], k.textur[t]] as const)].map(([n, v]) => (
               <div key={n} className="flex items-center gap-2" aria-label={`${n}: ${Math.round(v * 3)} von 3`}>
                 <span className="w-24 shrink-0 truncate">{n}</span>

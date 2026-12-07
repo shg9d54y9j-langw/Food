@@ -65,18 +65,22 @@ describe('Klassiker landen plausibel hoch', () => {
   })
 
   /*
-   * Erdbeere–Basilikum landet NICHT hoch, und das ist mit den verfügbaren Daten korrekt:
-   * - FlavorDB führt für Erdbeere kein Linalool und für Basilikum kein Methylcinnamat – genau die Stoffe, über die
-   *   das Paar in der Literatur verbunden wird. Diese Lücke wird nicht durch erfundene Daten geschlossen.
+   * Erdbeere–Basilikum landet NICHT hoch – auch nach der Literatur-Ergänzung:
+   * - FlavorDB führte für Erdbeere kein Linalool und für Basilikum kein (E)-Methylcinnamat. Beides ist jetzt mit
+   *   Beleg ergänzt (pipeline/kuratiert/literatur.csv: Du et al. 2011; Varga et al. 2017), was die molekulare
+   *   Überlappung erhöht, aber nicht ins obere Feld hebt.
    * - In den Rezepten von Ahn et al. (≈ 2010) war das Paar selten: 8 gemeinsame bei ≈ 72 erwarteten Rezepten.
-   * Der Test hält diesen Stand fest, damit eine spätere Datenänderung bewusst geprüft wird.
+   *   Diese Meidung zieht den Rezept-Teil nach unten. Der Test hält diesen Stand fest.
    */
-  it('Erdbeere–Basilikum: als Hypothese mit dokumentierter Datenlücke', () => {
+  it('Erdbeere–Basilikum: Literatur-Ergänzung vorhanden, bleibt Hypothese wegen seltener Rezepte', () => {
     const r = engine.pair('erdbeere', 'basilikum')
     expect(r.label).toBe('Hypothese')
     expect(r.kulinarisch!.gemeinsam).toBeLessThan(r.kulinarisch!.erwartet)
     const linalool = 6549
-    expect(data.ingredients.find((i) => i.slug === 'erdbeere')!.aromastoffe).not.toContain(linalool)
+    const erdbeere = data.ingredients.find((i) => i.slug === 'erdbeere')!
+    expect(erdbeere.aromastoffe).toContain(linalool)
+    expect(erdbeere.aromastoffe_literatur?.find((x) => x.cid === linalool)?.doi).toBe('10.1021/jf2030924')
+    expect(r.aroma!.geteilt.map((g) => g.id)).toContain(linalool)
   })
 })
 

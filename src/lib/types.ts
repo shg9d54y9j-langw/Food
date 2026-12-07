@@ -39,7 +39,19 @@ export interface Ingredient {
   textur: Record<TexturKey, number>
   textur_herkunft: string
   trigeminal_molekuele: Partial<Record<TexturKey, string[]>>
+  /** aus begutachteter Literatur ergänzte Aromastoffe (in FlavorDB für diese Zutat nicht geführt) */
+  aromastoffe_literatur?: LiteraturBeleg[]
   fdc: { fdc_id: number; beschreibung: string; [k: string]: number | string } | null
+}
+
+export interface LiteraturBeleg {
+  cid: number
+  stoff: string
+  quelle: string
+  doi: string
+  /** wörtliches Zitat aus dem Abstract */
+  beleg: string
+  hinweis: string
 }
 
 export interface Recipes {

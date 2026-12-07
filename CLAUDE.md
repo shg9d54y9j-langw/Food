@@ -21,7 +21,8 @@ Hinweis: `vorrat.html` ist eine ältere, eigenständige App im selben Repo und g
 - `npm test` – Unit-Tests (Vitest)
 - `python3 pipeline/fetch_static.py` – Ahn-et-al.-SI und USDA FDC nach `pipeline/raw/` laden
 - `python3 pipeline/fetch_flavordb.py` – FlavorDB-Einträge laden (gedrosselt, gecacht)
-- `python3 pipeline/fetch_pubchem.py` – optional Geruchsschwellen (bricht bei Drosselung ab)
+- `python3 pipeline/fetch_pubchem.py` – optional Geruchsschwellen (bricht bei Drosselung ab; nur Wasserwerte werden genutzt)
+- `python3 pipeline/fetch_pubchem_namen.py` – optional lesbare Stoffnamen (PubChem-Titel)
 - `python3 pipeline/build.py` – `public/data/*.json` aus den Rohdaten erzeugen
 - `python3 pipeline/validate.py` – Daten auf Lücken/Unplausibles prüfen (`--streng`: Warnungen = Fehler)
 - `python3 -m unittest pipeline/test_pipeline.py` – Tests der Pipeline-Hilfsfunktionen
@@ -29,6 +30,8 @@ Hinweis: `vorrat.html` ist eine ältere, eigenständige App im selben Repo und g
 ## Datenpflege
 - Zutaten: `pipeline/mapping/zutaten.csv`, FDC-Zuordnung: `pipeline/mapping/fdc.csv`,
   kuratierte Sensorik (0–3): `pipeline/kuratiert/sensorik.csv`, Deskriptor-Übersetzungen: `pipeline/mapping/deskriptoren_de.csv`
+- Literatur-Ergänzung fehlender Aromastoffe: `pipeline/kuratiert/literatur.csv` – nur mit DOI und wörtlichem Abstract-Zitat
+- `flavordb_id` darf leer sein (Zutat nur mit Rezept-, FDC- und kuratierten Daten)
 - `pipeline/raw/` ist gitignored (Cache); `public/data/` wird committet.
 
 ## Regeln

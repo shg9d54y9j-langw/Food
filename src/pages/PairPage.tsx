@@ -125,7 +125,7 @@ export function PairView({ a, b }: { a: string; b: string }) {
           )}
         </Abschnitt>
         <Abschnitt titel="Gemeinsame Aromastoffe" untertitel={r.aroma ? `${r.aroma.geteilt.length} geteilte geruchsaktive Stoffe laut FlavorDB` : undefined}>
-          {r.aroma ? <SharedCompounds geteilt={r.aroma.geteilt} /> : <Luecke>Ohne Aromadaten beider Zutaten lässt sich keine Überlappung berechnen.</Luecke>}
+          {r.aroma ? <SharedCompounds geteilt={r.aroma.geteilt} literatur={[ia, ib].flatMap((i) => (i.aromastoffe_literatur ?? []).map((l) => ({ ...l, zutat: i.name })))} /> : <Luecke>Ohne Aromadaten beider Zutaten lässt sich keine Überlappung berechnen.</Luecke>}
         </Abschnitt>
       </div>
 
@@ -200,6 +200,9 @@ export function PairView({ a, b }: { a: string; b: string }) {
       <Abschnitt titel="Quellen">
         <ul className="space-y-1.5 text-sm text-ink-2">
           <li>Aromastoffe & Geruchsbeschreibungen: FlavorDB (Garg et al. 2018), CC BY-NC-SA 3.0 – {[ia, ib].map((i) => (i.flavordb ? `„${i.flavordb.name}“` : `kein Eintrag für ${i.name}`)).join(', ')}.</li>
+          {[ia, ib].flatMap((i) => (i.aromastoffe_literatur ?? []).map((l) => (
+            <li key={i.slug + l.cid}>Ergänzt ({l.stoff} in {i.name}): {l.quelle}, <a className="underline" href={`https://doi.org/${l.doi}`} target="_blank" rel="noreferrer">doi:{l.doi}</a></li>
+          )))}
           <li>Rezepte: Ahn et al. (2011), Sci. Rep. 1:196 – 56 498 Rezepte aus 11 Regionen.</li>
           {[ia, ib].map((i) => i.fdc && <li key={i.slug}>Nährwerte {i.name}: USDA FoodData Central, SR Legacy #{i.fdc.fdc_id} „{i.fdc.beschreibung}“ (CC0).</li>)}
           <li>Sauer, bitter, umami und Textur: kuratierte Einschätzung (0–3). <a href={href({ name: 'methodik' })} className="font-semibold text-accent">Methodik ansehen</a></li>

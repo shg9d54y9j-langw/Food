@@ -7,6 +7,7 @@ export function MethodikPage() {
   const engine = useEngine()
   const m = engine.data.meta
   const L = LABEL_SCHWELLEN
+  const litZahl = engine.data.ingredients.reduce((n, i) => n + (i.aromastoffe_literatur?.length ?? 0), 0)
   return (
     <article className="mx-auto max-w-3xl space-y-10 leading-relaxed">
       <header>
@@ -53,7 +54,11 @@ export function MethodikPage() {
         <ul className="list-disc space-y-1.5 pl-5 text-ink-2">
           <li>FlavorDB nennt keine Konzentrationen. Echte Geruchsaktivitätswerte (Konzentration ÷ Schwelle) sind daher nicht möglich; gewichtet wird nach Spezifität{m.schwellen_verfuegbar > 0 ? ' und Geruchsschwelle' : ''}.</li>
           <li>{m.basisset_ausgeschlossen} Moleküle, die in mindestens der Hälfte aller FlavorDB-Einträge stehen, gelten als Datenbank-Artefakt und werden ignoriert.</li>
-          <li>Datenlücken: Für bekannte Schlüsselaromen fehlen teils Einträge (z. B. Linalool bei Erdbeere). Solche Lücken werden nicht mit eigenen Annahmen gefüllt.</li>
+          <li>
+            Datenlücken: Für bekannte Schlüsselaromen fehlen in FlavorDB teils Einträge. Ergänzt wird nur mit begutachteter Literatur (DOI und
+            wörtliches Zitat je Eintrag), derzeit {litZahl} {litZahl === 1 ? 'Stoff' : 'Stoffe'}; in der App als „Literatur-Ergänzung“ markiert. Eigene Annahmen füllen keine Lücken.
+          </li>
+          <li>Geruchsschwellen nur, wenn PubChem sie ausdrücklich für Wasser angibt (derzeit {m.schwellen_verfuegbar} Stoffe); Luftwerte sind nicht vergleichbar und bleiben unberücksichtigt.</li>
           <li>Die Rezepte stammen von ca. 2010 und überwiegend aus nordamerikanischen Quellen.</li>
           <li>Sauer, bitter, umami und Textur sind kuratierte Einschätzungen (0–3), keine Messungen; sie sind in der App als solche markiert.</li>
           <li>Die App trifft keine Aussagen zu Gesundheit, Ernährung oder Allergenen.</li>

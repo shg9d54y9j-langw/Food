@@ -163,6 +163,25 @@ def pubchem_threshold(cid: int) -> dict | None:
     return {"ppb": v, "text": text, "quelle": f"PubChem CID {cid}" + (f" ({ref})" if ref else "")}
 
 
+# ---------------------------------------------------------------- Literatur
+def load_literatur() -> dict[str, list[dict]]:
+    """Ergänzungen fehlender Schlüsselaromen aus begutachteter Literatur (kuratiert/literatur.csv).
+
+    Jede Zeile braucht DOI und ein wörtliches Zitat aus dem Abstract als Beleg; die Deskriptoren des Stoffs
+    stammen weiterhin aus FlavorDB (aus einem anderen Eintrag, in dem der Stoff vorkommt).
+    """
+    path = KURATIERT / "literatur.csv"
+    out: dict[str, list[dict]] = defaultdict(list)
+    if not path.exists():
+        return out
+    with path.open(encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            if not (r["doi"].strip() and r["beleg"].strip()):
+                raise SystemExit(f"Literatur-Zeile ohne DOI oder Beleg: {r}")
+            out[r["slug"]].append({"cid": int(r["pubchem_cid"]), "stoff": r["stoff"], "quelle": r["quelle"], "doi": r["doi"], "beleg": r["beleg"], "hinweis": r["hinweis"]})
+    return out
+
+
 # ---------------------------------------------------------------- FDC
 def load_fdc() -> dict[str, dict]:
     base = RAW / "fdc_sr"
@@ -251,12 +270,22 @@ def main() -> int:
         entities[r["slug"]] = json.loads(path.read_text(encoding="utf-8"))
     df = Counter(int(m["pubchem_id"]) for e in entities.values() for m in {int(x["pubchem_id"]): x for x in e.get("molecules", [])}.values())
     basisset = {cid for cid, n in df.items() if n >= BASISSET_ANTEIL * len(entities)}
+    alle_molekuele = {int(m["pubchem_id"]): m for e in entities.values() for m in e.get("molecules", [])}
+    literatur = load_literatur()
+    titel_path = CACHE / "pubchem_titel.json"  # aus fetch_pubchem_namen.py (optional)
+    pubchem_titel = json.loads(titel_path.read_text(encoding="utf-8")) if titel_path.exists() else {}
 
     for r in rows:
         ent = entities.get(r["slug"], {})
         mol_ids = []
         trig: dict[str, list[str]] = defaultdict(list)
-        for m in ent.get("molecules", []):
+        eigene = {int(m["pubchem_id"]) for m in ent.get("molecules", [])}
+        lit = [x for x in literatur.get(r["slug"], []) if x["cid"] not in eigene]
+        for x in lit:
+            if x["cid"] not in alle_molekuele:
+                print(f"! Literatur-Stoff CID {x['cid']} ({r['slug']}) in keinem FlavorDB-Eintrag – Deskriptoren fehlen, übersprungen")
+        lit = [x for x in lit if x["cid"] in alle_molekuele]
+        for m in list(ent.get("molecules", [])) + [alle_molekuele[x["cid"]] for x in lit]:
             cid = int(m["pubchem_id"])
             if cid in basisset:
                 continue
@@ -280,7 +309,8 @@ def main() -> int:
                         untranslated[d] += 1
                 compounds[cid] = {
                     "id": cid,
-                    "name": m.get("common_name") or m.get("iupac_name") or f"CID {cid}",
+                    # PubChem-Titel bevorzugt: FlavorDB nennt teils CAS-Nummern oder Datenbank-IDs als Namen
+                    "name": pubchem_titel.get(str(cid)) or m.get("common_name") or m.get("iupac_name") or f"CID {cid}",
                     "deskriptoren_en": all_desc,
                     "deskriptoren_de": list(dict.fromkeys(translations.get(d, d) for d in all_desc)),
                     "familien": list(dict.fromkeys(f for d in all_desc for f in families.get(d, []))),
@@ -327,6 +357,8 @@ def main() -> int:
             "textur": {t: round(k[t] / 3, 3) for t in TEXTUR},
             "textur_herkunft": "kuratiert",
             "trigeminal_molekuele": dict(trig),
+            # aus der Literatur ergänzte Aromastoffe (nicht in FlavorDB für diese Zutat), je mit Beleg
+            "aromastoffe_literatur": [x for x in lit if x["cid"] in set(mol_ids)] if aroma_ok else [],
             "fdc": f,
             "kuratiert_roh": k,
         })
@@ -360,7 +392,11 @@ def main() -> int:
             {"name": "FlavorDB", "zitat": "Garg N. et al. (2018) FlavorDB: a database of flavor molecules. Nucleic Acids Res. 46(D1):D1210–D1216. doi:10.1093/nar/gkx957", "url": "https://cosylab.iiitd.edu.in/flavordb/", "lizenz": "CC BY-NC-SA 3.0", "verwendung": "Aromastoffe je Zutat, Geruchsdeskriptoren"},
             {"name": "Ahn et al. 2011", "zitat": "Ahn Y.-Y., Ahnert S. E., Bagrow J. P., Barabási A.-L. (2011) Flavor network and the principles of food pairing. Sci. Rep. 1:196. doi:10.1038/srep00196", "url": "https://www.nature.com/articles/srep00196", "lizenz": "CC BY-NC-SA 3.0", "verwendung": "56 498 Rezepte (Ko-Vorkommen, PMI), Methodik der Aromaüberlappung"},
             {"name": "USDA FoodData Central, SR Legacy", "zitat": "U.S. Department of Agriculture, Agricultural Research Service (2018/2019). FoodData Central: SR Legacy.", "url": "https://fdc.nal.usda.gov/", "lizenz": "CC0 1.0 (gemeinfrei)", "verwendung": "Zucker, Natrium, Fett (Geschmacksstufen süß/salzig/Fett)"},
-            {"name": "PubChem", "zitat": "Kim S. et al. PubChem 2023 update. Nucleic Acids Res. 51(D1):D1373–D1380.", "url": "https://pubchem.ncbi.nlm.nih.gov/", "lizenz": "überwiegend gemeinfrei; Quelle je Wert", "verwendung": "Geruchsschwellen (sofern abrufbar)"},
+            {"name": "PubChem", "zitat": "Kim S. et al. PubChem 2023 update. Nucleic Acids Res. 51(D1):D1373–D1380.", "url": "https://pubchem.ncbi.nlm.nih.gov/", "lizenz": "überwiegend gemeinfrei; Quelle je Wert", "verwendung": "Stoffnamen; Geruchsschwellen, nur wenn ausdrücklich für Wasser angegeben"},
+        ] + [
+            {"name": f"Literatur: {x['stoff']} in {next(r['name_de'] for r in rows if r['slug'] == slug)}", "zitat": x["quelle"], "url": f"https://doi.org/{x['doi']}", "lizenz": "Zitat (Abstract)", "verwendung": "Ergänzung eines in FlavorDB fehlenden Aromastoffs"}
+            for slug, xs in literatur.items() for x in xs
+        ] + [
             {"name": "Kuratierte Sensorik", "zitat": "Eigene Einschätzung auf einer Skala 0–3 (sauer, bitter, umami, Textur, trigeminale Reize sowie süß/salzig/Fett, wo keine FDC-Daten genutzt werden).", "url": "", "lizenz": "CC BY-NC-SA 3.0", "verwendung": "als „kuratiert“ gekennzeichnet"},
         ],
     }

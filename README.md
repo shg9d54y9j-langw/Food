@@ -11,7 +11,8 @@ inklusive ungewöhnlicher Kombinationen. Jeder Score ist aufgeschlüsselt und mi
 # Daten (einmalig bzw. nach Änderungen an pipeline/mapping oder pipeline/kuratiert)
 python3 pipeline/fetch_static.py      # Ahn et al. 2011 (SI) + USDA FDC SR Legacy
 python3 pipeline/fetch_flavordb.py    # FlavorDB-Einträge, gedrosselt (≈ 15 min, gecacht)
-python3 pipeline/fetch_pubchem.py     # optional: Geruchsschwellen (bricht bei PubChem-Drosselung ab)
+python3 pipeline/fetch_pubchem.py     # optional: Geruchsschwellen (nur ausdrücklich in Wasser angegebene werden genutzt)
+python3 pipeline/fetch_pubchem_namen.py  # optional: lesbare Stoffnamen (PubChem-Titel)
 python3 pipeline/build.py             # erzeugt public/data/*.json
 python3 pipeline/validate.py          # prüft Daten (Exit-Code 1 bei Fehlern, --streng: auch bei Warnungen)
 ```
@@ -32,7 +33,12 @@ npm run build     # Typprüfung + statischer Build nach dist/ (auf jedem statisc
 - **Paar-Detail:** Aufschlüsselung, Duftradar beider Zutaten (mit Tabellenansicht), gemeinsame Aromastoffe mit
   Geruchsbeschreibungen, Tipps zu Zubereitung und Textur (aus den Modellregeln abgeleitet), Geschmack/Textur im Vergleich
   (kuratierte Werte gekennzeichnet), Küchenregionen, Vorschläge für eine dritte Zutat, Quellen, Teilen-Link.
-- **Vergleichen:** zwei Zutaten frei wählen und tauschen. **Merkliste** (nur im Browser gespeichert), **Methodik**-Seite.
+- **Kombinieren:** zwei Zutaten vergleichen oder bis zu fünf zu einem Teller zusammenstellen. Bei drei oder mehr Zutaten:
+  Gesamtwert (Mittel der Paare, zur Hälfte zum schwächsten Paar gezogen), alle Paare, Balance von Geschmack und Textur mit
+  Hinweisen aus den Modellregeln (z. B. „Fett ohne Säure“), Vorschläge für die nächste Zutat und Hinweis auf das
+  schwächste Glied.
+- **Merkliste** und **ausgeblendete Zutaten** (nur im Browser gespeichert), **Methodik**-Seite.
+- **Offline nutzbar** (Service Worker, installierbar als Web-App).
 - Hell/Dunkel (folgt dem System), mobil mit Tab-Leiste unten, Kontraste nach WCAG AA, Tastatur- und Screenreader-tauglich.
 - Hash-Routing (`#/zutat/tomate`, `#/paar/tomate/basilikum`) – Links lassen sich teilen, kein Server nötig.
 
@@ -43,7 +49,8 @@ npm run build     # Typprüfung + statischer Build nach dist/ (auf jedem statisc
 | Merkmal | Quelle | Kennzeichnung |
 |---|---|---|
 | Flüchtige Aromastoffe (PubChem-CID) mit Geruchsdeskriptoren | FlavorDB (`flavor_profile`, `fema_flavor_profile`, `odor`), Deskriptoren ins Deutsche übersetzt (`pipeline/mapping/deskriptoren_de.csv`) | Quelle FlavorDB |
-| Geruchsschwelle | PubChem „Odor Threshold“ (nur wenn abrufbar und eindeutig in Wasser angegeben) | Wert + Quelle je Stoff, sonst `null` |
+| Geruchsschwelle | PubChem „Odor Threshold“, nur eindeutige Angaben in Wasser (derzeit 29 Stoffe; Luftwerte verworfen) | Wert + Quelle je Stoff, sonst `null` |
+| In FlavorDB fehlende Schlüsselaromen | begutachtete Literatur, `pipeline/kuratiert/literatur.csv` (DOI + wörtliches Abstract-Zitat) | `aromastoffe_literatur`, in der App „Literatur-Ergänzung“ |
 | süß / salzig / Fett | USDA FDC SR Legacy: Zucker gesamt, Natrium, Fett gesamt → Stufen 0–3 | `geschmack_herkunft` = „USDA FDC …“ |
 | sauer, bitter, umami, Textur, trigeminale Reize (und süß/salzig/Fett ohne passende FDC-Daten) | eigene Einschätzung, Skala 0–3 | `"kuratiert"` – in der App als „Kuratierte Einschätzung“ ausgewiesen |
 | Rezept-Ko-Vorkommen | Ahn et al. 2011, 56 498 Rezepte (Allrecipes, Epicurious, Menupan) mit Küchenregion | Quelle Ahn et al. |
@@ -81,6 +88,8 @@ Die Tests (`npm test`) prüfen u. a., dass Klassiker hoch landen und dass der Ke
 
 - Echte OAV (Konzentration ÷ Schwelle) sind nicht möglich: FlavorDB nennt keine Konzentrationen, FooDB ist hinter einer
   Bot-Sperre. Die Aromaüberlappung gewichtet daher nach Spezifität (und Geruchsschwelle, wo verfügbar).
+- Stereoisomere führt FlavorDB unter verschiedenen PubChem-IDs (z. B. Linalool, (+)- und (−)-Linalool). Sie zählen
+  bisher als verschiedene Stoffe.
 - Die Shared-Compound-Hypothese gilt nicht universell: Ahn et al. fanden sie in nordamerikanischen und westeuropäischen
   Rezepten bestätigt, in ostasiatischen Rezepten dagegen eher gemieden.
 - Kuratierte Werte sind grobe Einschätzungen (0–3) und keine Messungen.
@@ -100,6 +109,7 @@ Namensnennung, Weitergabe unter gleichen Bedingungen.** Nicht genutzte Quellen u
 
 ## Weitere Zutaten ergänzen
 
+0. Ohne passenden FlavorDB-Eintrag `flavordb_id` leer lassen: Die Zutat erhält dann nur Rezept-, FDC- und kuratierte Daten.
 1. **FlavorDB-ID finden:** `pipeline/raw/flavordb_entities.json` enthält alle 936 Einträge (`entity_id`, `entity_alias_readable`).
 2. **Zeile in `pipeline/mapping/zutaten.csv`** ergänzen: `slug,name_de,synonyme(|-getrennt),kategorie,flavordb_id,ahn`.
    Für `ahn` die Zutatennamen aus `pipeline/raw/srep00196-s3.csv` verwenden (mehrere mit `|`), oder leer lassen.
@@ -108,5 +118,8 @@ Namensnennung, Weitergabe unter gleichen Bedingungen.** Nicht genutzte Quellen u
    werden so angezeigt – bitte nur nach bestem Wissen und nicht raten.
 5. `python3 pipeline/fetch_flavordb.py && python3 pipeline/build.py && python3 pipeline/validate.py`
    und Warnungen prüfen (z. B. FDC-Stufe weicht stark von der Einschätzung ab, identisches Aromaprofil, wenige Rezepte).
-6. Neue englische Deskriptoren meldet `pipeline/raw/unuebersetzte_deskriptoren.txt` → in `deskriptoren_de.csv` übersetzen
+6. Fehlt ein in der Literatur belegter Aromastoff, ihn in `pipeline/kuratiert/literatur.csv` eintragen. Pflicht sind
+   PubChem-CID, Quelle, DOI und ein **wörtliches Zitat** aus dem Abstract. Der Stoff muss in irgendeinem FlavorDB-Eintrag
+   vorkommen, sonst fehlen die Deskriptoren.
+7. Neue englische Deskriptoren meldet `pipeline/raw/unuebersetzte_deskriptoren.txt` → in `deskriptoren_de.csv` übersetzen
    (`—` blendet nicht aussagekräftige Wörter aus).

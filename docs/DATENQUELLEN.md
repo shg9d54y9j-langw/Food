@@ -32,3 +32,24 @@ Legende: ✅ geprüft (Lizenztext selbst gelesen) · ⚠️ nicht abschließend 
   sehr ähnliche Profile tragen das Feld `aroma_aehnlich`.
 - **PubChem** antwortete während der Entwicklung überwiegend mit „ServerBusy“ (Drosselung der gemeinsam genutzten IP).
   Geruchsschwellen sind daher (noch) nicht oder nur teilweise verfügbar; siehe `meta.json → schwellen_verfuegbar`.
+
+## Befunde aus der Verbesserungsrunde
+
+- **PubChem-Geruchsschwellen** waren jetzt abrufbar (1 564 Stoffe, gedrosselt). Viele Angaben gelten für **Luft**
+  (z. B. AIHA, ppm v/v) oder nennen kein Medium. Sie sind mit Wasserwerten nicht vergleichbar. Übernommen werden nur
+  Werte, die ausdrücklich für Wasser angegeben sind und eindeutig auslesbar sind (keine Spannen oder Listen):
+  **29 von 1 267** genutzten Stoffen. Alle anderen behalten die neutrale Relevanz 0,5.
+- **Stoffnamen** stammen jetzt aus PubChem (Titel je CID, `fetch_pubchem_namen.py`). FlavorDB nennt teils
+  CAS-Nummern oder Datenbank-IDs als Namen (z. B. Furaneol als „3658-77-3“).
+- **Literatur-Ergänzung** (`pipeline/kuratiert/literatur.csv`): Fehlt ein in der Fachliteratur belegter Aromastoff
+  in FlavorDB, wird er nur mit **DOI und einem wörtlichen Zitat aus dem Abstract** ergänzt. Die Abstracts wurden über die
+  Europe-PMC-REST-API gelesen (www.ebi.ac.uk). Deskriptoren und Familien stammen weiter aus FlavorDB, und zwar aus einem
+  anderen Eintrag, in dem der Stoff vorkommt. Derzeit sind es zwei Einträge:
+  - Linalool in Erdbeere: Du et al. 2011, doi:10.1021/jf2030924 (GC-Olfaktometrie)
+  - (E)-Methylcinnamat in Basilikum: Varga et al. 2017, doi:10.1016/j.indcrop.2017.09.018 (abhängig vom Chemotyp)
+
+  Geprüft, aber nicht nötig: Furaneol (DMHF) in Erdbeere steht bereits in FlavorDB.
+- **Zutaten ohne FlavorDB-Eintrag** (leere `flavordb_id`): Cayennepfeffer, Speck, Sesamöl und Schwarze Bohne. Sie sind
+  häufig in den Ahn-Rezepten, haben aber keinen passenden FlavorDB-Eintrag. FlavorDB „Chili“ (833) ist ein Gericht,
+  nicht die Schote. Aroma ist für sie eine markierte Datenlücke. **Schokolade** und **Chili-Schoten** bleiben außen vor:
+  Für sie gibt es weder belastbare FlavorDB-Daten noch einen eigenen Rezepteintrag.
