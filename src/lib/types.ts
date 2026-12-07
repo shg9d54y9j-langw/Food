@@ -21,6 +21,8 @@ export interface Compound {
   fema: boolean
   mw: number
   schwelle: Schwelle | null
+  /** zusammengeführte Stereoisomere (PubChem-CIDs) */
+  isomere?: number[]
 }
 
 export interface Ingredient {

@@ -88,8 +88,9 @@ Die Tests (`npm test`) prüfen u. a., dass Klassiker hoch landen und dass der Ke
 
 - Echte OAV (Konzentration ÷ Schwelle) sind nicht möglich: FlavorDB nennt keine Konzentrationen, FooDB ist hinter einer
   Bot-Sperre. Die Aromaüberlappung gewichtet daher nach Spezifität (und Geruchsschwelle, wo verfügbar).
-- Stereoisomere führt FlavorDB unter verschiedenen PubChem-IDs (z. B. Linalool, (+)- und (−)-Linalool). Sie zählen
-  bisher als verschiedene Stoffe.
+- Stereoisomere führt FlavorDB unter verschiedenen PubChem-IDs (z. B. Linalool, (+)- und (−)-Linalool). Sie werden
+  zusammengeführt (gleiche Konnektivität laut InChI), außer zwei festgelegte Formen haben je ≥ 3 Deskriptoren und keinen
+  gemeinsamen (z. B. D- und L-Limonen) – dann riechen sie laut FlavorDB verschieden und bleiben getrennt.
 - Die Shared-Compound-Hypothese gilt nicht universell: Ahn et al. fanden sie in nordamerikanischen und westeuropäischen
   Rezepten bestätigt, in ostasiatischen Rezepten dagegen eher gemieden.
 - Kuratierte Werte sind grobe Einschätzungen (0–3) und keine Messungen.

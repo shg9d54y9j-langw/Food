@@ -53,3 +53,6 @@ Legende: ✅ geprüft (Lizenztext selbst gelesen) · ⚠️ nicht abschließend 
   häufig in den Ahn-Rezepten, haben aber keinen passenden FlavorDB-Eintrag. FlavorDB „Chili“ (833) ist ein Gericht,
   nicht die Schote. Aroma ist für sie eine markierte Datenlücke. **Schokolade** und **Chili-Schoten** bleiben außen vor:
   Für sie gibt es weder belastbare FlavorDB-Daten noch einen eigenen Rezepteintrag.
+- **Stereoisomere:** FlavorDB ordnet Enantiomere uneinheitlich zu (Linalool steht unter drei CIDs). 74 Gruppen werden
+  über die InChI-Konnektivität zu einem Stoff zusammengeführt (Feld `isomere`). Getrennt bleiben Formen, die FlavorDB
+  völlig verschieden beschreibt (je ≥ 3 Deskriptoren, keiner gemeinsam), z. B. (+)- und (−)-Limonen.

@@ -5,7 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from build import level, parse_threshold, split_desc  # noqa: E402
+from build import konnektivitaet, level, parse_threshold, split_desc, stereo_kanon  # noqa: E402
 
 
 class TestHelpers(unittest.TestCase):
@@ -39,6 +39,21 @@ class TestHelpers(unittest.TestCase):
         self.assertIsNone(parse_threshold("thresholds in water were reported as 100 and 50 ppb, respectively."))
         self.assertIsNone(parse_threshold("Detection threshold: 6.25x10-1 ppm, 6.25x10-2 ppm and 8.30x10+1 ppm /Medium water/"))
         self.assertIsNone(parse_threshold("from 1.9x10-4 mg/L to 43.5 ppm in water"))
+
+    def test_stereo(self):
+        rac = "InChI=1S/C10H18O/c1-5-10(4,11)8-6-7-9(2)3/h5,7,11H,1,6,8H2,2-4H3"
+        plus = rac + "/t10-/m0/s1"
+        minus = rac + "/t10-/m1/s1"
+        self.assertEqual(konnektivitaet(plus), konnektivitaet(rac))
+        mol = lambda cid, inchi, fp: {"pubchem_id": str(cid), "inchi": inchi, "flavor_profile": fp}
+        # ähnlich beschrieben → zusammengeführt zum häufigsten CID
+        ents = {"a": {"molecules": [mol(1, rac, "floral@citrus")]}, "b": {"molecules": [mol(1, rac, "floral@citrus"), mol(2, plus, "floral@sweet@citrus")]}}
+        kanon, isomere, _ = stereo_kanon(ents)
+        self.assertEqual(kanon, {2: 1})
+        self.assertEqual(isomere, {1: [2]})
+        # zwei festgelegte Formen ohne gemeinsamen Deskriptor (je ≥ 3) → getrennt
+        ents = {"a": {"molecules": [mol(2, plus, "orange@citrus@fresh")]}, "b": {"molecules": [mol(3, minus, "pine@turpentine@harsh")]}}
+        self.assertEqual(stereo_kanon(ents)[0], {})
 
 
 if __name__ == "__main__":

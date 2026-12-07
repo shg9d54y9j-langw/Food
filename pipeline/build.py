@@ -163,6 +163,77 @@ def pubchem_threshold(cid: int) -> dict | None:
     return {"ppb": v, "text": text, "quelle": f"PubChem CID {cid}" + (f" ({ref})" if ref else "")}
 
 
+# ---------------------------------------------------------------- Stereoisomere
+STEREO_LAYER = ("b", "t", "m", "s", "i")
+STEREO_MIN_DESKRIPTOREN = 3
+
+
+def konnektivitaet(inchi: str | None) -> str | None:
+    """InChI ohne Stereo- und Isotopen-Schichten = Konstitution des Moleküls."""
+    if not inchi or not inchi.startswith("InChI="):
+        return None
+    return "/".join(p for p in inchi.split("/") if p[:1] not in STEREO_LAYER)
+
+
+def hat_stereo(inchi: str) -> bool:
+    return any(p[:1] in ("b", "t") for p in inchi.split("/")[1:])
+
+
+def stereo_kanon(entities: dict) -> tuple[dict[int, int], dict[int, list[int]], dict[int, dict]]:
+    """Führt Stereoisomere desselben Stoffs zusammen (FlavorDB ordnet Enantiomere uneinheitlich zu).
+
+    Gruppen = gleiche Konnektivität laut InChI. Kanonisch ist der CID mit den meisten FlavorDB-Einträgen.
+    Ausnahme: Haben zwei Formen mit festgelegter Stereochemie je ≥ 3 Geruchsdeskriptoren und keinen gemeinsamen,
+    riechen sie laut FlavorDB verschieden (z. B. D- und L-Limonen) – die Gruppe bleibt dann getrennt.
+    """
+    mols: dict[int, dict] = {}
+    df: Counter = Counter()
+    for e in entities.values():
+        for m in {int(x["pubchem_id"]): x for x in e.get("molecules", [])}.values():
+            mols[int(m["pubchem_id"])] = m
+            df[int(m["pubchem_id"])] += 1
+    gruppen: dict[str, list[int]] = defaultdict(list)
+    for cid, m in mols.items():
+        k = konnektivitaet(m.get("inchi"))
+        if k:
+            gruppen[k].append(cid)
+    kanon: dict[int, int] = {}
+    isomere: dict[int, list[int]] = {}
+    vereinigt: dict[int, dict] = {}
+    for cids in gruppen.values():
+        if len(cids) < 2:
+            continue
+        desk = {c: set(split_desc(mols[c].get("flavor_profile")) + split_desc(mols[c].get("fema_flavor_profile"))) for c in cids}
+        definiert = [c for c in cids if hat_stereo(mols[c]["inchi"]) and len(desk[c]) >= STEREO_MIN_DESKRIPTOREN]
+        if any(not (desk[a] & desk[b]) for i, a in enumerate(definiert) for b in definiert[i + 1:]):
+            continue  # verschieden riechende Enantiomere/Diastereomere: nicht zusammenführen
+        haupt = max(cids, key=lambda c: (df[c], -c))
+        isomere[haupt] = sorted(c for c in cids if c != haupt)
+        for c in cids:
+            if c != haupt:
+                kanon[c] = haupt
+        # global über alle Einträge vereinigt, damit das Ergebnis nicht von der Verarbeitungsreihenfolge abhängt
+        vereinigt[haupt] = vereinige(mols[haupt], [mols[c] for c in sorted(cids) if c != haupt])
+    return kanon, isomere, vereinigt
+
+
+def kanonisiere(entity: dict, kanon: dict[int, int], vereinigt: dict[int, dict]) -> dict:
+    """Ersetzt Stereoisomere durch den kanonischen Stoff (mit vereinigten Deskriptoren aller Formen)."""
+    out: dict[int, dict] = {}
+    for m in entity.get("molecules", []):
+        cid = int(m["pubchem_id"])
+        h = kanon.get(cid, cid)
+        out.setdefault(h, vereinigt.get(h, m))
+    return dict(entity, molecules=list(out.values()))
+
+
+def vereinige(basis: dict, formen: list[dict]) -> dict:
+    """Deskriptor-Vereinigung über alle Formen eines Stoffs (Reihenfolge der kanonischen Form zuerst)."""
+    fp = list(dict.fromkeys(d for f in [basis] + formen for d in split_desc(f.get("flavor_profile"))))
+    fe = list(dict.fromkeys(d for f in [basis] + formen for d in split_desc(f.get("fema_flavor_profile"))))
+    return dict(basis, flavor_profile="@".join(fp), fema_flavor_profile="@".join(fe))
+
+
 # ---------------------------------------------------------------- Literatur
 def load_literatur() -> dict[str, list[dict]]:
     """Ergänzungen fehlender Schlüsselaromen aus begutachteter Literatur (kuratiert/literatur.csv).
@@ -268,6 +339,8 @@ def main() -> int:
             print(f"! FlavorDB-Cache fehlt für {r['slug']} – zuerst fetch_flavordb.py ausführen")
             return 1
         entities[r["slug"]] = json.loads(path.read_text(encoding="utf-8"))
+    kanon, isomere, vereinigt = stereo_kanon(entities)
+    entities = {slug: kanonisiere(e, kanon, vereinigt) for slug, e in entities.items()}
     df = Counter(int(m["pubchem_id"]) for e in entities.values() for m in {int(x["pubchem_id"]): x for x in e.get("molecules", [])}.values())
     basisset = {cid for cid, n in df.items() if n >= BASISSET_ANTEIL * len(entities)}
     alle_molekuele = {int(m["pubchem_id"]): m for e in entities.values() for m in e.get("molecules", [])}
@@ -280,7 +353,8 @@ def main() -> int:
         mol_ids = []
         trig: dict[str, list[str]] = defaultdict(list)
         eigene = {int(m["pubchem_id"]) for m in ent.get("molecules", [])}
-        lit = [x for x in literatur.get(r["slug"], []) if x["cid"] not in eigene]
+        lit = [dict(x, cid=kanon.get(x["cid"], x["cid"])) for x in literatur.get(r["slug"], [])]
+        lit = [x for x in lit if x["cid"] not in eigene]
         for x in lit:
             if x["cid"] not in alle_molekuele:
                 print(f"! Literatur-Stoff CID {x['cid']} ({r['slug']}) in keinem FlavorDB-Eintrag – Deskriptoren fehlen, übersprungen")
@@ -317,7 +391,9 @@ def main() -> int:
                     "geruch_text_en": odor_text.replace("@", "; ") if odor_text else None,
                     "fema": bool(m.get("fema_number")),
                     "mw": round(mw, 2),
-                    "schwelle": pubchem_threshold(cid),
+                    "schwelle": min(filter(None, (pubchem_threshold(c) for c in [cid] + isomere.get(cid, []))), key=lambda t: t["ppb"], default=None),
+                    # zusammengeführte Stereoisomere (PubChem-CIDs), siehe stereo_kanon()
+                    "isomere": isomere.get(cid, []),
                 }
 
         n_rezepte = recipes["zutat"].get(r["slug"], 0)
