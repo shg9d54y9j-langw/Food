@@ -16,7 +16,12 @@ python3 pipeline/build.py             # erzeugt public/data/*.json
 python3 pipeline/validate.py          # prüft Daten (Exit-Code 1 bei Fehlern, --streng: auch bei Warnungen)
 ```
 
-Frontend-Befehle (`npm run dev`, `npm run build`, `npm test`) folgen in Phase 3.
+```bash
+npm install
+npm test          # Scoring-Tests (Vitest)
+```
+
+Dev-Server und Build folgen in Phase 3.
 
 ## Methodik
 
@@ -44,7 +49,20 @@ Filterregeln in `pipeline/build.py`:
 
 ### Score
 
-Siehe `docs/ARCHITEKTUR.md` (Formel, Gewichte, Evidenz-Labels, Überraschungs-Modus). Implementierung und Tests folgen in Phase 2.
+**S = 100 · (0,40·A + 0,20·G + 0,15·T + 0,25·K)** – Details, Begründungen und Literatur in `docs/ARCHITEKTUR.md`
+und in den Kommentaren unter `src/lib/scoring/`.
+
+- **A Aroma** = 0,65 · molekulare Überlappung (relevanzgewichteter Ochiai-Koeffizient, Ahn et al. 2011) + 0,35 ·
+  Ähnlichkeit der Geruchsqualität (13 Aromafamilien), jeweils als Perzentil über alle Paare.
+- **G Geschmack** und **T Textur/Trigeminal**: regelbasierte Wechselwirkungen (z. B. Süße ↔ Säure, Umami-Synergie,
+  Fett mildert Schärfe, knusprig ↔ cremig), jede Regel mit Erklärungstext.
+- **K Kulinarik**: evidenzgeschrumpfte NPMI aus 56 498 Rezepten, als Perzentil; auch je Küchenregion.
+- Fehlende Teile werden neutral (0,5) angesetzt und markiert. Evidenz-Labels: „Kulinarisch etabliert“ (≥ 20 Rezepte,
+  NPMI > 0,1), „Molekular belegt“ (oberste 15 % molekulare Überlappung, ≥ 3 geteilte Stoffe), sonst „Hypothese“.
+- Überraschungs-Modus: A ≥ 0,8 bei ≤ 2 gemeinsamen Rezepten oder negativer NPMI.
+
+Die Tests (`npm test`) prüfen u. a., dass Klassiker hoch landen und dass der Kernbefund von Ahn et al. reproduziert wird
+(Aromaüberlappung prägt nordamerikanische, aber nicht ostasiatische Rezepte).
 
 ### Grenzen
 

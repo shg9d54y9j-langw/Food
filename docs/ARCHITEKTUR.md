@@ -29,25 +29,30 @@ src/ (Vite + React + TypeScript + Tailwind, rein statisch)
 Scores werden im Browser aus den statischen JSON berechnet (200 Zutaten → ~20 000 Paare, < 100 ms).
 Dadurch sind Formel und Gewichte testbar und transparent; nichts läuft auf einem Server.
 
-## Score-Formel
+## Score-Formel (Stand Phase 2, implementiert in `src/lib/scoring/`)
 
 **S(a,b) = 100 · (0,40 · A + 0,20 · G + 0,15 · T + 0,25 · K)**, alle Teilscores in [0, 1].
-Fehlt ein Teil (z. B. keine Rezeptdaten), wird er weggelassen und die übrigen Gewichte werden renormiert; die UI zeigt das an.
+Fehlen Aroma- oder Rezeptdaten, wird der Teil **neutral mit 0,5** angesetzt und in der UI als „nicht verfügbar“ markiert.
+(Änderung gegenüber Phase 0: Renormierung hätte Paare ohne Evidenz gegenüber Paaren mit negativer Evidenz bevorzugt –
+z. B. stand Comté ohne Rezeptdaten auf Platz 1 bei Erdbeere.)
 
-### A – Aromaüberlappung (nach Ahn et al. 2011, relevanzgewichtet)
+### A – Aroma (nach Ahn et al. 2011, relevanzgewichtet)
 
-Nur geruchsaktive Verbindungen zählen (Geruchsdeskriptor vorhanden; nichtflüchtige wie Thiamin werden ausgeschlossen).
-Gewicht je Verbindung c:
+**A = 0,65 · A_mol + 0,35 · A_qual**
 
-- Relevanz r_c aus der Geruchsschwelle OT (PubChem/HSDB, mit Quelle): r_c = Normierung von log10(1/OT) auf [0,2, 1]. Ohne Schwelle: r_c = 0,5 (gekennzeichnet).
-- Spezifität idf_c = ln(N / df_c): allgegenwärtige Stoffe (z. B. Ethanol, Hexanal) zählen weniger.
-- w_c = r_c · idf_c
+*A_mol – molekulare Überlappung.* Nur geruchsaktive, spezifische Verbindungen (FlavorDB-Basisset entfernt).
+Gewicht je Verbindung c: w_c = r_c · idf_c mit
+- r_c = Relevanz aus der Geruchsschwelle (log-skaliert auf [0,2; 1]); ohne Schwelle 0,5 – derzeit für alle Stoffe,
+  da PubChem nicht abrufbar war,
+- idf_c = ln(N / df_c) (Spezifität: allgegenwärtige Stoffe zählen weniger).
 
-Roh-Überlappung (gewichteter Ochiai-/Kosinus-Koeffizient):
-A_roh = Σ_{c ∈ a∩b} w_c / √(Σ_{c∈a} w_c · Σ_{c∈b} w_c)
+A_roh = Σ_{c ∈ a∩b} w_c / √(Σ_{c∈a} w_c · Σ_{c∈b} w_c) (gewichteter Ochiai-Koeffizient); A_mol = Perzentilrang unter allen Paaren.
 
-A = Perzentilrang von A_roh unter allen Paaren (macht Werte vergleichbar, da Zutaten sehr unterschiedlich viele bekannte Moleküle haben).
-Ehrlicher Hinweis: Echte OAV bräuchten Konzentrationen (FooDB, derzeit gesperrt); die Schwelle ist ein Näherungswert.
+*A_qual – Geruchsqualität.* Jeder Stoff verteilt w_c auf seine Aromafamilien (13 Familien, Zuordnung der Deskriptoren in
+`pipeline/mapping/aromafamilien.csv`); Kosinus der Familienprofile, als Perzentilrang. Ergänzt A_mol dort, wo FlavorDB
+für ähnlich riechende Zutaten unterschiedliche Einzelmoleküle führt. Dieselben Profile speisen das Radar-Chart.
+
+Ehrlicher Hinweis: Echte OAV bräuchten Konzentrationen (FooDB, derzeit gesperrt).
 
 ### G – Geschmacksbalance
 
@@ -68,21 +73,29 @@ Fett + scharf (Fett trägt und mildert Capsaicin), Fett/cremig + adstringierend 
 
 ### K – Kulinarische Evidenz (Ahn-Rezepte, 56 498 Rezepte)
 
-NPMI(a,b) = ln(p(a,b) / (p(a)·p(b))) / −ln p(a,b), mit Add-k-Glättung.
-K = (NPMI + 1) / 2, mit Konfidenz: bei < 3 gemeinsamen Rezepten wird K Richtung 0,5 geschrumpft (Bayes-Shrinkage).
-Zusätzlich je Küchenregion (Nordamerika, Westeuropa, Ostasien …) verfügbar – zeigt, dass die Shared-Compound-Hypothese regional unterschiedlich gilt.
+NPMI(a,b) = ln(p(a,b) / (p(a)·p(b))) / −ln p(a,b), Add-k-Glättung (k = 0,5).
+Konfidenz = min(1, max(n_ab, E_ab) / 3) mit E_ab = n_a·n_b/N; K_roh = 0,5 + Konfidenz · ((NPMI + 1)/2 − 0,5).
+So bleibt K neutral, wenn es weder beobachtete noch erwartete gemeinsame Rezepte gibt, während häufige Zutaten,
+die nie zusammen vorkommen, als Meidung zählen. **K = Perzentilrang von K_roh** unter allen Paaren mit Rezeptdaten
+(NPMI streut eng; ohne Perzentil unterschied K kaum zwischen 2 284 und 100 gemeinsamen Rezepten).
+Je Küchenregion abrufbar (gleicher Perzentil-Bezug).
 
 ### Evidenz-Label
 
 - **Kulinarisch etabliert**: ≥ 20 gemeinsame Rezepte und NPMI > 0,1
-- **Molekular belegt**: A ≥ 0,85 (oberste 15 %) und ≥ 3 geteilte geruchsaktive Verbindungen (sofern nicht schon etabliert; beide Abzeichen möglich)
+- **Molekular belegt**: A_mol ≥ 0,85 (oberste 15 %, nur identische Moleküle) und ≥ 3 geteilte geruchsaktive Verbindungen (beide Abzeichen möglich)
 - **Hypothese**: sonst
 
 ### Überraschungs-Modus
 
-Paare mit A ≥ 0,80 **und** seltener gemeinsamer Verwendung (≤ 2 gemeinsame Rezepte oder NPMI < 0), sortiert nach A · (1 − K).
+Paare mit A ≥ 0,80 **und** seltener gemeinsamer Verwendung (≤ 2 gemeinsame Rezepte oder NPMI < 0), nur wenn beide Zutaten Rezeptdaten haben; sortiert nach A · (1 − K).
 
-### Plausibilitätsprüfung (Phase 2)
+### Plausibilitätsprüfung (Phase 2, `npm test`)
 
-Tests prüfen u. a., dass Tomate–Basilikum und Erdbeere–Basilikum im oberen Bereich der Partnerliste der jeweiligen Zutat landen
-und dass Teilscores, Labels und Renormierung bei fehlenden Daten korrekt sind.
+- Einheitentests je Baustein (künstliche Fixtures): Spezifität, Symmetrie, Wertebereiche, Regeln, NPMI, Schrumpfung, Labels.
+- Integrationstests auf echten Daten: Tomate–Basilikum „Kulinarisch etabliert“, Score ≥ 60, oberes Drittel bei Tomate
+  und obere 15 % bei Basilikum; Tomate–Mozzarella, Kakao–Vanille, Karotte–Ingwer, Kaffee–Kakao, Mango–Limette weit oben.
+- **Reproduktion von Ahn et al.:** In nordamerikanischen Rezepten ist die rezeptgewichtete Aromaüberlappung deutlich
+  höher als im Mittel aller Paare (0,58 vs. 0,52), in ostasiatischen nicht (0,51).
+- **Erdbeere–Basilikum** landet nicht hoch: FlavorDB führt für Erdbeere kein Linalool und für Basilikum kein Methylcinnamat,
+  und das Paar war in den Rezepten von ≈ 2010 selten (8 statt ≈ 72 erwarteten). Der Test hält das als Hypothese fest.

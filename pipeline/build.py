@@ -75,6 +75,16 @@ def load_translations() -> dict[str, str]:
         return {r["en"].strip().lower(): r["de"].strip() for r in csv.DictReader(f) if r["de"].strip()}
 
 
+def load_families() -> dict[str, list[str]]:
+    """Zuordnung englischer Geruchsdeskriptoren zu Aromafamilien (für Geruchsqualität und Radar-Chart)."""
+    fam: dict[str, list[str]] = defaultdict(list)
+    with (PIPE / "mapping" / "aromafamilien.csv").open(encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            if r["familie"] not in fam[r["en"]]:
+                fam[r["en"]].append(r["familie"])
+    return fam
+
+
 def level(value: float, bounds: tuple[float, float, float]) -> int:
     a, b, c = bounds
     return 0 if value < a else 1 if value < b else 2 if value < c else 3
@@ -197,6 +207,7 @@ def load_recipes(rows: list[dict]) -> dict:
 def main() -> int:
     rows = load_mapping()
     translations = load_translations()
+    families = load_families()
     fdc = load_fdc()
     with (KURATIERT / "sensorik.csv").open(encoding="utf-8") as f:
         kur = {r["slug"]: {k: int(v) for k, v in r.items() if k != "slug"} for r in csv.DictReader(f)}
@@ -248,6 +259,7 @@ def main() -> int:
                     "name": m.get("common_name") or m.get("iupac_name") or f"CID {cid}",
                     "deskriptoren_en": all_desc,
                     "deskriptoren_de": list(dict.fromkeys(translations.get(d, d) for d in all_desc)),
+                    "familien": list(dict.fromkeys(f for d in all_desc for f in families.get(d, []))),
                     "geruch_text_en": odor_text.replace("@", "; ") if odor_text else None,
                     "fema": bool(m.get("fema_number")),
                     "mw": round(mw, 2),
