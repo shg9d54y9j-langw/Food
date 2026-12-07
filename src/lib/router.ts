@@ -1,0 +1,62 @@
+/** Minimaler Hash-Router (funktioniert auf jedem statischen Hosting ohne Server-Konfiguration). */
+import { useEffect, useState } from 'react'
+
+export type Route =
+  | { name: 'start' }
+  | { name: 'zutat'; slug: string; modus: 'beste' | 'ueberraschend' }
+  | { name: 'paar'; a: string; b: string }
+  | { name: 'vergleich'; a?: string; b?: string }
+  | { name: 'methodik' }
+  | { name: 'merkliste' }
+
+export function parse(hash: string): Route {
+  const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent)
+  switch (parts[0]) {
+    case 'zutat':
+      return parts[1] ? { name: 'zutat', slug: parts[1], modus: parts[2] === 'ueberraschend' ? 'ueberraschend' : 'beste' } : { name: 'start' }
+    case 'paar':
+      return parts[1] && parts[2] ? { name: 'paar', a: parts[1], b: parts[2] } : { name: 'vergleich' }
+    case 'vergleich':
+      return { name: 'vergleich', a: parts[1], b: parts[2] }
+    case 'methodik':
+      return { name: 'methodik' }
+    case 'merkliste':
+      return { name: 'merkliste' }
+    default:
+      return { name: 'start' }
+  }
+}
+
+export function href(r: Route): string {
+  switch (r.name) {
+    case 'start':
+      return '#/'
+    case 'zutat':
+      return `#/zutat/${r.slug}${r.modus === 'ueberraschend' ? '/ueberraschend' : ''}`
+    case 'paar':
+      return `#/paar/${r.a}/${r.b}`
+    case 'vergleich':
+      return `#/vergleich${r.a ? `/${r.a}` : ''}${r.a && r.b ? `/${r.b}` : ''}`
+    case 'methodik':
+      return '#/methodik'
+    case 'merkliste':
+      return '#/merkliste'
+  }
+}
+
+export const navigate = (r: Route) => {
+  window.location.hash = href(r)
+}
+
+export function useRoute(): Route {
+  const [route, setRoute] = useState(() => parse(window.location.hash))
+  useEffect(() => {
+    const on = () => {
+      setRoute(parse(window.location.hash))
+      window.scrollTo({ top: 0 })
+    }
+    window.addEventListener('hashchange', on)
+    return () => window.removeEventListener('hashchange', on)
+  }, [])
+  return route
+}

@@ -1,0 +1,140 @@
+import { useMemo, useState } from 'react'
+import { IconBack } from '../components/Icons'
+import { HypotheseInfo } from '../components/InfoBox'
+import { PartnerCard } from '../components/PartnerCard'
+import { SearchBox } from '../components/SearchBox'
+import { REGION_NAME } from '../lib/format'
+import { href, navigate } from '../lib/router'
+import type { EvidenzLabel } from '../lib/scoring'
+import { useZuletzt } from '../lib/store'
+import { useEngine } from '../lib/useEngine'
+
+const SCHRITT = 12
+
+export function IngredientPage({ slug, modus }: { slug: string; modus: 'beste' | 'ueberraschend' }) {
+  const engine = useEngine()
+  const { merken } = useZuletzt()
+  const z = engine.bySlug.get(slug)
+  const [kategorie, setKategorie] = useState<string | null>(null)
+  const [evidenz, setEvidenz] = useState<EvidenzLabel | null>(null)
+  const [region, setRegion] = useState('')
+  const [anzahl, setAnzahl] = useState(SCHRITT)
+  const ueber = modus === 'ueberraschend'
+
+  const alle = useMemo(() => (z ? engine.partners(slug, { ueberraschung: ueber, region: region || undefined }) : []), [engine, slug, ueber, region, z])
+  const gefiltert = alle.filter((r) => (!kategorie || engine.bySlug.get(r.b)!.kategorie === kategorie) && (!evidenz || r.abzeichen.includes(evidenz)))
+  const kategorien = useMemo(() => [...new Set(alle.map((r) => engine.bySlug.get(r.b)!.kategorie))].sort((a, b) => a.localeCompare(b, 'de')), [alle, engine])
+
+  if (!z)
+    return (
+      <div className="py-10 text-center">
+        <p className="text-lg font-semibold">Diese Zutat kennen wir nicht.</p>
+        <a href={href({ name: 'start' })} className="mt-4 inline-block font-semibold text-accent">Zur Suche</a>
+      </div>
+    )
+
+  const hatRezepte = (engine.data.recipes.zutat[slug] ?? 0) > 0
+  const rang = (i: number) => alle.indexOf(gefiltert[i]) + 1
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center gap-3">
+        <a href={href({ name: 'start' })} className="rounded-full p-2 text-ink-2 hover:bg-surface-2" aria-label="Zurück zur Startseite"><IconBack /></a>
+        <div className="flex-1">
+          <SearchBox label="Andere Zutat suchen" placeholder="Andere Zutat …" onSelect={(s) => { merken(s); navigate({ name: 'zutat', slug: s, modus }) }} />
+        </div>
+      </div>
+
+      <header>
+        <p className="text-sm font-semibold text-ink-3">{z.kategorie}</p>
+        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Was passt zu {z.name}?</h1>
+        {z.synonyme.length > 0 && <p className="mt-1 text-sm text-ink-2">Auch: {z.synonyme.join(', ')}</p>}
+        {(!z.aroma_verfuegbar || !hatRezepte) && (
+          <p className="mt-3 rounded-2xl border border-dashed border-line px-4 py-2.5 text-sm text-ink-2">
+            Datenlücke: {!z.aroma_verfuegbar && 'Für diese Zutat gibt es in FlavorDB zu wenige spezifische Aromastoffe – der Aroma-Teil wird neutral angesetzt. '}
+            {!hatRezepte && 'Sie kommt in den Rezeptdaten nicht vor – der Rezept-Teil wird neutral angesetzt.'}
+          </p>
+        )}
+      </header>
+
+      <div className="sticky top-16 z-10 -mx-4 space-y-3 bg-bg/90 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6">
+        <nav aria-label="Ansicht" className="grid grid-cols-2 rounded-full bg-surface-2 p-1 sm:inline-grid">
+          {(['beste', 'ueberraschend'] as const).map((m) => (
+            <a
+              key={m}
+              aria-current={modus === m ? 'page' : undefined}
+              href={href({ name: 'zutat', slug, modus: m })}
+              className={`rounded-full px-5 py-2.5 text-center text-sm font-semibold transition ${modus === m ? 'bg-surface text-ink shadow-soft' : 'text-ink-2'}`}
+            >
+              {m === 'beste' ? 'Beste Partner' : '✦ Überraschend'}
+            </a>
+          ))}
+        </nav>
+        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+          <Chip an={!kategorie && !evidenz} onClick={() => { setKategorie(null); setEvidenz(null); setAnzahl(SCHRITT) }}>Alle</Chip>
+          {(['Kulinarisch etabliert', 'Molekular belegt'] as const).map((e) => (
+            <Chip key={e} an={evidenz === e} onClick={() => { setEvidenz(evidenz === e ? null : e); setAnzahl(SCHRITT) }}>{e === 'Kulinarisch etabliert' ? '✓ Etabliert' : '⬡ Molekular'}</Chip>
+          ))}
+          <span className="mx-1 w-px shrink-0 bg-line" aria-hidden />
+          {kategorien.map((k) => (
+            <Chip key={k} an={kategorie === k} onClick={() => { setKategorie(kategorie === k ? null : k); setAnzahl(SCHRITT) }}>{k}</Chip>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-ink-2" aria-live="polite">
+          {ueber
+            ? `${gefiltert.length} überraschende Partner: viele gemeinsame Aromastoffe, aber selten zusammen in Rezepten.`
+            : `${gefiltert.length} Partner, sortiert nach Score.`}
+        </p>
+        {hatRezepte && (
+          <label className="flex items-center gap-2 text-sm">
+            <span className="text-ink-2">Rezepte aus</span>
+            <select value={region} onChange={(e) => setRegion(e.target.value)} className="rounded-full border border-line bg-surface px-3 py-1.5 font-semibold">
+              <option value="">allen Regionen</option>
+              {Object.keys(engine.data.recipes.regionen).map((r) => (
+                <option key={r} value={r}>{REGION_NAME[r] ?? r}</option>
+              ))}
+            </select>
+          </label>
+        )}
+      </div>
+
+      {gefiltert.length === 0 ? (
+        <div className="rounded-3xl border border-dashed border-line p-8 text-center text-ink-2">
+          {ueber && !hatRezepte
+            ? 'Der Überraschungs-Modus braucht Rezeptdaten, um „selten kombiniert“ zu erkennen – für diese Zutat fehlen sie.'
+            : 'Keine Partner für diese Auswahl. Filter lockern?'}
+        </div>
+      ) : (
+        <ol className="space-y-3">
+          {gefiltert.slice(0, anzahl).map((r, i) => (
+            <li key={r.b}><PartnerCard r={r} rang={rang(i)} /></li>
+          ))}
+        </ol>
+      )}
+      {gefiltert.length > anzahl && (
+        <div className="text-center">
+          <button type="button" onClick={() => setAnzahl((n) => n + SCHRITT * 2)} className="rounded-full border border-line bg-surface px-6 py-3 font-semibold hover:bg-surface-2">
+            Weitere Partner zeigen ({gefiltert.length - anzahl})
+          </button>
+        </div>
+      )}
+      <HypotheseInfo />
+    </div>
+  )
+}
+
+function Chip({ an, onClick, children }: { an: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={an}
+      className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap transition ${an ? 'border-ink bg-ink text-bg' : 'border-line bg-surface text-ink-2 hover:border-ink-3'}`}
+    >
+      {children}
+    </button>
+  )
+}

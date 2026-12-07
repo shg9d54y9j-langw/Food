@@ -18,10 +18,23 @@ python3 pipeline/validate.py          # prüft Daten (Exit-Code 1 bei Fehlern, -
 
 ```bash
 npm install
-npm test          # Scoring-Tests (Vitest)
+npm run dev       # Dev-Server: http://localhost:5173
+npm test          # Scoring- und Suchtests (Vitest)
+npm run build     # Typprüfung + statischer Build nach dist/ (auf jedem statischen Hosting lauffähig)
 ```
 
-Dev-Server und Build folgen in Phase 3.
+## Die App
+
+- **Entdecken:** große Suche mit Autovervollständigung, Tippfehler-Toleranz und Synonymen („Paradeiser“, „Marille“),
+  Beispiel-Chips, „Zufällig“, Stöbern nach Kategorie, zuletzt gesuchte Zutaten.
+- **Partnerliste:** Score-Ring, Kurzbegründung und Evidenz-Label je Partner; aufklappbare Aufschlüsselung;
+  Umschalter „Beste Partner“ / „Überraschend“; Filter nach Evidenz und Kategorie; Rezeptdaten je Küchenregion.
+- **Paar-Detail:** Aufschlüsselung, Duftradar beider Zutaten (mit Tabellenansicht), gemeinsame Aromastoffe mit
+  Geruchsbeschreibungen, Tipps zu Zubereitung und Textur (aus den Modellregeln abgeleitet), Geschmack/Textur im Vergleich
+  (kuratierte Werte gekennzeichnet), Küchenregionen, Vorschläge für eine dritte Zutat, Quellen, Teilen-Link.
+- **Vergleichen:** zwei Zutaten frei wählen und tauschen. **Merkliste** (nur im Browser gespeichert), **Methodik**-Seite.
+- Hell/Dunkel (folgt dem System), mobil mit Tab-Leiste unten, Kontraste nach WCAG AA, Tastatur- und Screenreader-tauglich.
+- Hash-Routing (`#/zutat/tomate`, `#/paar/tomate/basilikum`) – Links lassen sich teilen, kein Server nötig.
 
 ## Methodik
 

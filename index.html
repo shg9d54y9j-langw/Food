@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="de" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Wissenschaftlich fundiertes Food Pairing: passende Zutaten mit nachvollziehbarem Score, Aromastoffen und Quellen." />
+    <meta name="theme-color" content="#FFFAF4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1A1613" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='26' cy='34' r='18' fill='%23D9531E'/><circle cx='40' cy='28' r='18' fill='%23257DE0' fill-opacity='.85'/></svg>" />
+    <title>Aromapaare – Food Pairing mit Wissenschaft</title>
+    <script>
+      try {
+        var t = JSON.parse(localStorage.getItem('fp-theme') || '"system"')
+        var d = t === 'dunkel' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.dataset.theme = d ? 'dark' : 'light'
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

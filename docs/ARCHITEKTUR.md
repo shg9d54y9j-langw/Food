@@ -21,9 +21,11 @@ public/data/ (statisch, CC BY-NC-SA 3.0)
         ▼
 src/ (Vite + React + TypeScript + Tailwind, rein statisch)
   lib/scoring/         reine Funktionen, Vitest-getestet: aroma, taste, texture, culinary, combine, labels
-  lib/search/          fehlertolerante Suche (Normalisierung von Umlauten, Trigramm/Levenshtein, Synonyme)
-  pages/               Start (Suche), Ergebnisse, Detail (Paar), Vergleich
-  components/          ScoreRing, ScoreBreakdown, AromaRadar (SVG), Infobox, ThemeToggle
+  lib/search.ts        fehlertolerante Suche (Umlaute, Synonyme, Präfix, Damerau-Levenshtein)
+  lib/router.ts        Hash-Router; lib/store.ts localStorage (Merkliste, zuletzt, Theme); lib/tips.ts Hinweise aus Regeln
+  pages/               Start, Zutat (Partnerliste), Paar/Vergleich, Merkliste, Methodik
+  components/          Layout, SearchBox, PartnerCard, ScoreRing, Breakdown, RadarChart (SVG), SharedCompounds,
+                       TasteCompare, InfoBox, Badges
 ```
 
 Scores werden im Browser aus den statischen JSON berechnet (200 Zutaten → ~20 000 Paare, < 100 ms).
