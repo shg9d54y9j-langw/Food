@@ -13,6 +13,9 @@ def main() -> None:
     rows = load_mapping()
     for i, r in enumerate(rows, 1):
         fid = r["flavordb_id"]
+        if fid is None:
+            print(f"[{i}/{len(rows)}] {r['name_de']}: kein FlavorDB-Eintrag (übersprungen)")
+            continue
         data = cached_json(f"flavordb/{fid}.json", BASE.format(fid), min_interval=1.0)
         print(f"[{i}/{len(rows)}] {r['name_de']}: {len(data.get('molecules', []))} Moleküle")
 

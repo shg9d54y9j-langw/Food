@@ -91,28 +91,50 @@ def level(value: float, bounds: tuple[float, float, float]) -> int:
 
 
 # ---------------------------------------------------------------- PubChem
-NUM = r"(\d+(?:\.\d+)?(?:\s*[x×]\s*10\^?-?\d+)?)"
+NUM = r"(\d+(?:\.\d+)?(?:\s*[x×]\s*10\s*\^?\s*[-+]?\d+)?)"
 UNIT_FACTORS_PPB = {"ppb": 1.0, "ppm": 1000.0, "ug/l": 1.0, "µg/l": 1.0, "mg/l": 1000.0, "mg/kg": 1000.0, "ug/kg": 1.0, "µg/kg": 1.0}
+WASSER = re.compile(r"\b(water|aqueous|aq\.)")
 
 
 def parse_threshold(text: str) -> float | None:
-    """Liest einen Geruchsschwellenwert in Wasser (ppb). Nur eindeutige Angaben, sonst None."""
+    """Liest einen Geruchsschwellenwert in Wasser (ppb).
+
+    Streng: Nur Angaben, die ausdrücklich Wasser als Medium nennen. Werte ohne Medium sind in PubChem meist
+    Luftwerte (z. B. AIHA, ppm v/v) und mit Wasserwerten nicht vergleichbar – sie werden verworfen.
+    Enthält ein Text mehrere Angaben (z. B. „(water) …; (air) …“), zählt nur der Abschnitt mit Wasser.
+    """
     t = text.lower().replace("μ", "µ")
-    if "air" in t and "water" not in t:
-        return None
-    m = re.search(NUM + r"\s*(ppb|ppm|µg/l|ug/l|mg/l|mg/kg|µg/kg|ug/kg)", t)
-    if not m:
-        return None
-    raw = m.group(1).replace(" ", "")
-    try:
-        if "10" in raw and ("x" in raw or "×" in raw):
-            base, exp = re.split(r"[x×]10\^?", raw)
-            val = float(base) * 10 ** float(exp)
+    if "respectively" in t:
+        return None  # mehrere Werte mit Zuordnung im Satz – nicht eindeutig auslesbar
+    einheit = NUM + r"\s*(ppb|ppm|µg/l|ug/l|mg/l|mg/kg|µg/kg|ug/kg)"
+    for teil in re.split(r"[;\n]|\.\s", t):
+        w = WASSER.search(teil)
+        if not w or "v/v" in teil:
+            continue
+        # bevorzugt der erste Wert NACH „water“ (z. B. „in air is 0.07 ppm and in water is 0.25 mg/L“),
+        # sonst der letzte davor (z. B. „0.4 mg/l (detection in water)“), sofern dazwischen kein „air“ steht
+        rest = teil[w.end():]
+        nach = list(re.finditer(einheit, rest))
+        if nach:
+            kandidaten, text_davor = nach, rest
         else:
-            val = float(raw)
-    except ValueError:
-        return None
-    return val * UNIT_FACTORS_PPB[m.group(2)]
+            vor = list(re.finditer(einheit, teil[: w.start()]))
+            if not vor or "air" in teil[vor[-1].end(): w.start()]:
+                continue
+            kandidaten, text_davor = vor, teil
+        if len(kandidaten) > 1:
+            continue  # mehrere Werte (Liste oder Spanne) – nicht eindeutig
+        m = kandidaten[0]
+        if re.search(r"(\bto|-|–)\s*$", text_davor[: m.start()]):
+            continue  # obere Grenze einer Spanne
+        raw = m.group(1).replace(" ", "")
+        try:
+            em = re.fullmatch(r"([\d.]+)[x×]10\^?([-+]?\d+)", raw)
+            val = float(em.group(1)) * 10 ** int(em.group(2)) if em else float(raw)
+        except ValueError:
+            continue
+        return val * UNIT_FACTORS_PPB[m.group(2)]
+    return None
 
 
 def pubchem_threshold(cid: int) -> dict | None:
@@ -220,16 +242,18 @@ def main() -> int:
 
     entities = {}
     for r in rows:
+        if r["flavordb_id"] is None:
+            continue  # Zutat ohne FlavorDB-Eintrag: nur Rezept-, Nährwert- und kuratierte Daten
         path = CACHE / "flavordb" / f"{r['flavordb_id']}.json"
         if not path.exists():
             print(f"! FlavorDB-Cache fehlt für {r['slug']} – zuerst fetch_flavordb.py ausführen")
             return 1
         entities[r["slug"]] = json.loads(path.read_text(encoding="utf-8"))
     df = Counter(int(m["pubchem_id"]) for e in entities.values() for m in {int(x["pubchem_id"]): x for x in e.get("molecules", [])}.values())
-    basisset = {cid for cid, n in df.items() if n >= BASISSET_ANTEIL * len(rows)}
+    basisset = {cid for cid, n in df.items() if n >= BASISSET_ANTEIL * len(entities)}
 
     for r in rows:
-        ent = entities[r["slug"]]
+        ent = entities.get(r["slug"], {})
         mol_ids = []
         trig: dict[str, list[str]] = defaultdict(list)
         for m in ent.get("molecules", []):
@@ -269,7 +293,7 @@ def main() -> int:
         n_rezepte = recipes["zutat"].get(r["slug"], 0)
         aroma_ok = len(set(mol_ids)) >= MIN_SPEZIFISCH
         if not aroma_ok and n_rezepte < MIN_REZEPTE_OHNE_AROMA:
-            ausgeschlossen.append({"slug": r["slug"], "name": r["name_de"], "grund": f"nur {len(set(mol_ids))} spezifische Aromastoffe in FlavorDB und {n_rezepte} Rezepte"})
+            ausgeschlossen.append({"slug": r["slug"], "name": r["name_de"], "grund": (f"nur {len(set(mol_ids))} spezifische Aromastoffe in FlavorDB" if ent else "kein FlavorDB-Eintrag") + f" und {n_rezepte} Rezepte"})
             continue
         k = kur[r["slug"]]
         f = fdc.get(r["slug"])
@@ -294,7 +318,7 @@ def main() -> int:
             "name": r["name_de"],
             "synonyme": r["synonyme"],
             "kategorie": r["kategorie"],
-            "flavordb": {"id": r["flavordb_id"], "name": ent.get("entity_alias_readable")},
+            "flavordb": {"id": r["flavordb_id"], "name": ent.get("entity_alias_readable")} if ent else None,
             "ahn": r["ahn"],
             "aromastoffe": sorted(set(mol_ids)) if aroma_ok else [],
             "aroma_verfuegbar": aroma_ok,

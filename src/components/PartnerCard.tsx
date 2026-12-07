@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { href } from '../lib/router'
 import type { PairResult } from '../lib/scoring'
-import { useMerkliste } from '../lib/store'
+import { useAusgeblendet, useMerkliste } from '../lib/store'
 import { useEngine } from '../lib/useEngine'
 import { EvidenzBadge, UeberraschungBadge } from './Badges'
 import { Breakdown } from './Breakdown'
-import { IconChevron, IconHeart } from './Icons'
+import { IconChevron, IconEyeOff, IconHeart, IconPlus } from './Icons'
 import { ScoreRing } from './ScoreRing'
 
 /** Ein Satz, warum das Paar passt – das Wichtigste zuerst. */
@@ -22,6 +22,7 @@ export function PartnerCard({ r, rang, titel }: { r: PairResult; rang: number; t
   const engine = useEngine()
   const [offen, setOffen] = useState(false)
   const { hat, umschalten } = useMerkliste()
+  const ausgeblendet = useAusgeblendet()
   const b = engine.bySlug.get(r.b)!
   const a = engine.bySlug.get(r.a)!
   const gemerkt = hat(r.a, r.b)
@@ -68,12 +69,19 @@ export function PartnerCard({ r, rang, titel }: { r: PairResult; rang: number; t
       {offen && (
         <div id={detailId} className="border-t border-line px-4 pt-4 pb-5 sm:px-5">
           <Breakdown r={r} kompakt />
-          <a
-            href={href({ name: 'paar', a: r.a, b: r.b })}
-            className="mt-4 inline-flex items-center gap-1 rounded-full bg-accent-soft px-4 py-2 text-sm font-semibold text-accent"
-          >
-            Alle Details: Aromastoffe, Radar & Tipps <IconChevron width={16} height={16} />
-          </a>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <a href={href({ name: 'paar', a: r.a, b: r.b })} className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-4 py-2 text-sm font-semibold text-accent">
+              Alle Details <IconChevron width={16} height={16} />
+            </a>
+            <a href={href({ name: 'vergleich', z: [r.a, r.b] })} className="inline-flex items-center gap-1.5 rounded-full border border-line px-4 py-2 text-sm font-semibold hover:bg-surface-2">
+              <IconPlus width={16} height={16} /> Kombinieren
+            </a>
+            {!titel && (
+              <button type="button" onClick={() => ausgeblendet.umschalten(r.b)} className="inline-flex items-center gap-1.5 rounded-full border border-line px-4 py-2 text-sm font-semibold text-ink-2 hover:bg-surface-2">
+                <IconEyeOff width={16} height={16} /> {b.name} ausblenden
+              </button>
+            )}
+          </div>
         </div>
       )}
     </article>

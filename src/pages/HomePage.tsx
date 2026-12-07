@@ -70,7 +70,7 @@ export function HomePage() {
         {[
           { icon: IconSearch, t: '1. Zutat wählen', d: 'Tippfehler und Synonyme wie „Paradeiser“ werden erkannt.' },
           { icon: IconSparkle, t: '2. Partner entdecken', d: 'Score 0–100 aus Aroma, Geschmack, Textur und Rezepten – oder überraschende Paare.' },
-          { icon: IconScale, t: '3. Verstehen & vergleichen', d: 'Gemeinsame Aromastoffe, Duftradar und Zubereitungstipps für jedes Paar.' },
+          { icon: IconScale, t: '3. Verstehen & kombinieren', d: 'Aromastoffe, Duftradar und Tipps je Paar – oder bis zu fünf Zutaten zu einem Teller kombinieren.' },
         ].map(({ icon: Icon, t, d }) => (
           <div key={t} className="rounded-3xl bg-surface-2 p-5">
             <span className="mb-3 inline-flex rounded-2xl bg-surface p-2.5 text-accent shadow-soft"><Icon /></span>
@@ -83,7 +83,7 @@ export function HomePage() {
       <section aria-labelledby="stoebern">
         <div className="mb-4 flex items-end justify-between gap-4">
           <h2 id="stoebern" className="text-2xl font-bold tracking-tight">Nach Kategorie stöbern</h2>
-          <a href={href({ name: 'vergleich' })} className="hidden text-sm font-semibold text-accent sm:inline">Zwei Zutaten vergleichen →</a>
+          <a href={href({ name: 'vergleich', z: [] })} className="hidden text-sm font-semibold text-accent sm:inline">Zutaten kombinieren →</a>
         </div>
         <div className="space-y-3">
           {kategorien.map(([k, slugs]) => (

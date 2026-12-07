@@ -5,9 +5,12 @@ export type Route =
   | { name: 'start' }
   | { name: 'zutat'; slug: string; modus: 'beste' | 'ueberraschend' }
   | { name: 'paar'; a: string; b: string }
-  | { name: 'vergleich'; a?: string; b?: string }
+  /** 0–5 Zutaten: 2 = Paar-Detail, ab 3 = Kombination */
+  | { name: 'vergleich'; z: string[] }
   | { name: 'methodik' }
   | { name: 'merkliste' }
+
+export const MAX_KOMBI = 5
 
 export function parse(hash: string): Route {
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent)
@@ -15,9 +18,9 @@ export function parse(hash: string): Route {
     case 'zutat':
       return parts[1] ? { name: 'zutat', slug: parts[1], modus: parts[2] === 'ueberraschend' ? 'ueberraschend' : 'beste' } : { name: 'start' }
     case 'paar':
-      return parts[1] && parts[2] ? { name: 'paar', a: parts[1], b: parts[2] } : { name: 'vergleich' }
+      return parts[1] && parts[2] ? { name: 'paar', a: parts[1], b: parts[2] } : { name: 'vergleich', z: [] }
     case 'vergleich':
-      return { name: 'vergleich', a: parts[1], b: parts[2] }
+      return { name: 'vergleich', z: [...new Set(parts.slice(1))].slice(0, MAX_KOMBI) }
     case 'methodik':
       return { name: 'methodik' }
     case 'merkliste':
@@ -36,7 +39,7 @@ export function href(r: Route): string {
     case 'paar':
       return `#/paar/${r.a}/${r.b}`
     case 'vergleich':
-      return `#/vergleich${r.a ? `/${r.a}` : ''}${r.a && r.b ? `/${r.b}` : ''}`
+      return `#/vergleich${r.z.map((s) => `/${s}`).join('')}`
     case 'methodik':
       return '#/methodik'
     case 'merkliste':

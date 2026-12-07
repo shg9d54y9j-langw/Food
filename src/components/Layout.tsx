@@ -5,7 +5,7 @@ import { IconBook, IconCompass, IconHeart, IconMoon, IconScale, IconSun } from '
 
 const NAV = [
   { name: 'start', label: 'Entdecken', icon: IconCompass, to: { name: 'start' } as Route },
-  { name: 'vergleich', label: 'Vergleichen', icon: IconScale, to: { name: 'vergleich' } as Route },
+  { name: 'vergleich', label: 'Kombinieren', icon: IconScale, to: { name: 'vergleich', z: [] } as Route },
   { name: 'merkliste', label: 'Merkliste', icon: IconHeart, to: { name: 'merkliste' } as Route },
   { name: 'methodik', label: 'Methodik', icon: IconBook, to: { name: 'methodik' } as Route },
 ] as const

@@ -28,7 +28,8 @@ export interface Ingredient {
   name: string
   synonyme: string[]
   kategorie: string
-  flavordb: { id: number; name: string }
+  /** null: kein FlavorDB-Eintrag (nur Rezept-, Nährwert- und kuratierte Daten) */
+  flavordb: { id: number; name: string } | null
   ahn: string[]
   aromastoffe: number[]
   aroma_verfuegbar: boolean

@@ -26,6 +26,19 @@ class TestHelpers(unittest.TestCase):
         self.assertAlmostEqual(parse_threshold("2 µg/L in water"), 2.0)
         self.assertIsNone(parse_threshold("Odor threshold in air: 0.1 ppm"))
         self.assertIsNone(parse_threshold("characteristic odor"))
+        # ohne Medium (meist Luft, AIHA) wird verworfen
+        self.assertIsNone(parse_threshold("Detection odor threshold from AIHA (mean = 0.14 ppm)"))
+        self.assertIsNone(parse_threshold("Odor threshold= 0.009 ppm"))
+        # gemischte Angabe: nur der Wasser-Teil zählt
+        self.assertAlmostEqual(parse_threshold("Odor threshold (water) 0.021 mg/L (w/v); odor threshold (air) 0.084 ppm (v/v)"), 21.0)
+        # Exponentenschreibweise
+        self.assertAlmostEqual(parse_threshold("1.00X10+2 mg/L liquid (detection in water, purity not specified)"), 100000.0)
+        self.assertAlmostEqual(parse_threshold("4.5x10-3 ppm in water"), 4.5)
+        self.assertAlmostEqual(parse_threshold("In air is 0.076 ppm and in water is 0.25 mg/L."), 250.0)
+        self.assertAlmostEqual(parse_threshold("0.4 mg/l (detection in water)"), 400.0)
+        self.assertIsNone(parse_threshold("thresholds in water were reported as 100 and 50 ppb, respectively."))
+        self.assertIsNone(parse_threshold("Detection threshold: 6.25x10-1 ppm, 6.25x10-2 ppm and 8.30x10+1 ppm /Medium water/"))
+        self.assertIsNone(parse_threshold("from 1.9x10-4 mg/L to 43.5 ppm in water"))
 
 
 if __name__ == "__main__":

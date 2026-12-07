@@ -59,5 +59,5 @@ def load_mapping() -> list[dict]:
     for r in rows:
         r["synonyme"] = [s.strip() for s in r["synonyme"].split("|") if s.strip()]
         r["ahn"] = [s.strip() for s in r["ahn"].split("|") if s.strip()]
-        r["flavordb_id"] = int(r["flavordb_id"])
+        r["flavordb_id"] = int(r["flavordb_id"]) if r["flavordb_id"].strip() else None  # leer: kein FlavorDB-Eintrag
     return rows

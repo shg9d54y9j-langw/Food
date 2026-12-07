@@ -9,7 +9,8 @@ import { HomePage } from './pages/HomePage'
 import { IngredientPage } from './pages/IngredientPage'
 import { MerklistePage } from './pages/MerklistePage'
 import { MethodikPage } from './pages/MethodikPage'
-import { ComparePage, PairPage } from './pages/PairPage'
+import { KombiPage } from './pages/KombiPage'
+import { PairPage } from './pages/PairPage'
 
 export default function App() {
   useTheme()
@@ -32,7 +33,7 @@ export default function App() {
         : route.name === 'paar'
           ? `${name(route.a)} & ${name(route.b)}`
           : route.name === 'vergleich'
-            ? 'Vergleichen'
+            ? 'Kombinieren'
             : route.name === 'methodik'
               ? 'Methodik & Quellen'
               : route.name === 'merkliste'
@@ -55,7 +56,7 @@ export default function App() {
           {route.name === 'start' && <HomePage />}
           {route.name === 'zutat' && <IngredientPage key={route.slug} slug={route.slug} modus={route.modus} />}
           {route.name === 'paar' && <PairPage key={`${route.a}-${route.b}`} a={route.a} b={route.b} />}
-          {route.name === 'vergleich' && <ComparePage a={route.a} b={route.b} />}
+          {route.name === 'vergleich' && <KombiPage z={route.z} />}
           {route.name === 'merkliste' && <MerklistePage />}
           {route.name === 'methodik' && <MethodikPage />}
         </EngineContext.Provider>

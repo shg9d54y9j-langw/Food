@@ -62,6 +62,14 @@ export function useZuletzt() {
   return { liste, merken }
 }
 
+/** Zutaten, die man nicht mag oder nicht verwendet – werden in Listen und Vorschlägen ausgeblendet. */
+export function useAusgeblendet() {
+  const [liste, setListe] = useStored<string[]>('fp-ausgeblendet', [])
+  const umschalten = useCallback((slug: string) => setListe((l) => (l.includes(slug) ? l.filter((x) => x !== slug) : [...l, slug])), [setListe])
+  const leeren = useCallback(() => setListe([]), [setListe])
+  return { liste, umschalten, leeren }
+}
+
 export type Theme = 'hell' | 'dunkel' | 'system'
 
 export function useTheme() {

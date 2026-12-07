@@ -1,15 +1,15 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { EvidenzBadge, UeberraschungBadge } from '../components/Badges'
 import { Breakdown } from '../components/Breakdown'
-import { IconBack, IconHeart, IconInfo, IconShare, IconSparkle, IconSwap, IconX } from '../components/Icons'
+import { IconBack, IconHeart, IconInfo, IconPlus, IconShare, IconSparkle } from '../components/Icons'
 import { HypotheseInfo } from '../components/InfoBox'
 import { RadarChart } from '../components/RadarChart'
 import { ScoreRing } from '../components/ScoreRing'
-import { SearchBox } from '../components/SearchBox'
 import { SharedCompounds } from '../components/SharedCompounds'
 import { TasteCompare } from '../components/TasteCompare'
 import { LABEL_INFO, REGION_NAME, zahl } from '../lib/format'
-import { href, navigate } from '../lib/router'
+import { href } from '../lib/router'
+import { KombiPage } from './KombiPage'
 import { useMerkliste } from '../lib/store'
 import { tipps } from '../lib/tips'
 import { pairKey } from '../lib/types'
@@ -20,8 +20,8 @@ export function PairPage({ a, b }: { a: string; b: string }) {
   if (!engine.bySlug.has(a) || !engine.bySlug.has(b) || a === b)
     return (
       <div className="space-y-4">
-        <p role="status" className="rounded-2xl border border-dashed border-line px-4 py-3 text-sm text-ink-2">Dieses Paar gibt es in unseren Daten nicht – bitte zwei Zutaten auswählen.</p>
-        <ComparePage a={engine.bySlug.has(a) ? a : undefined} b={engine.bySlug.has(b) && b !== a ? b : undefined} />
+        <p role="status" className="rounded-2xl border border-dashed border-line px-4 py-3 text-sm text-ink-2">Dieses Paar gibt es in unseren Daten nicht – bitte Zutaten auswählen.</p>
+        <KombiPage z={[a, b].filter((s, i, l) => engine.bySlug.has(s) && l.indexOf(s) === i)} />
       </div>
     )
   return (
@@ -34,70 +34,7 @@ export function PairPage({ a, b }: { a: string; b: string }) {
   )
 }
 
-/** Direktvergleich: zwei Zutaten frei wählen. */
-export function ComparePage({ a, b }: { a?: string; b?: string }) {
-  const engine = useEngine()
-  const va = a && engine.bySlug.has(a) ? a : undefined
-  const vb = b && engine.bySlug.has(b) && b !== va ? b : undefined
-  const setze = (na?: string, nb?: string) => navigate({ name: 'vergleich', a: na ?? nb, b: na ? nb : undefined })
-  return (
-    <div className="space-y-6">
-      <header>
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Zwei Zutaten vergleichen</h1>
-        <p className="mt-1 text-ink-2">Wähle zwei Lebensmittel – wir zeigen, was sie verbindet und wie gut sie zusammenpassen.</p>
-      </header>
-      <div className="grid items-center gap-3 sm:grid-cols-[1fr_auto_1fr]">
-        <Picker slug={va} serie="a" onPick={(s) => setze(s, vb)} onClear={() => setze(undefined, vb)} exclude={vb} />
-        <button
-          type="button"
-          onClick={() => va && vb && setze(vb, va)}
-          disabled={!va || !vb}
-          className="mx-auto rounded-full border border-line bg-surface p-3 text-ink-2 hover:bg-surface-2 disabled:opacity-40"
-          aria-label="Zutaten tauschen"
-        >
-          <IconSwap className="rotate-90 sm:rotate-0" />
-        </button>
-        <Picker slug={vb} serie="b" onPick={(s) => setze(va, s)} onClear={() => setze(va, undefined)} exclude={va} />
-      </div>
-      {va && vb ? (
-        <PairView a={va} b={vb} />
-      ) : (
-        <div className="rounded-3xl border border-dashed border-line p-8 text-center text-ink-2">
-          {va ? 'Jetzt eine zweite Zutat wählen.' : 'Beispiele: '}
-          {!va && (
-            <span className="inline-flex flex-wrap justify-center gap-2">
-              {[['erdbeere', 'basilikum'], ['kakao', 'schwarzer_pfeffer'], ['kaffee', 'orange']]
-                .filter(([x, y]) => engine.bySlug.has(x) && engine.bySlug.has(y))
-                .map(([x, y]) => (
-                  <a key={x + y} href={href({ name: 'vergleich', a: x, b: y })} className="rounded-full bg-surface-2 px-3 py-1 font-semibold text-ink hover:text-accent">
-                    {engine.bySlug.get(x)!.name} & {engine.bySlug.get(y)!.name}
-                  </a>
-                ))}
-            </span>
-          )}
-        </div>
-      )}
-    </div>
-  )
-}
-
-function Picker({ slug, serie, onPick, onClear, exclude }: { slug?: string; serie: 'a' | 'b'; onPick: (s: string) => void; onClear: () => void; exclude?: string }) {
-  const engine = useEngine()
-  const label = serie === 'a' ? 'Erste Zutat' : 'Zweite Zutat'
-  if (!slug) return <SearchBox label={label} placeholder={`${label} …`} onSelect={onPick} exclude={exclude ? [exclude] : []} />
-  const z = engine.bySlug.get(slug)!
-  return (
-    <div className="flex h-12 items-center gap-3 rounded-full border border-line bg-surface px-4 shadow-soft">
-      <span className={`h-2.5 w-6 shrink-0 rounded-full ${serie === 'a' ? 'bg-series-a' : 'border-2 border-dashed border-series-b'}`} aria-hidden />
-      <span className="flex-1 truncate font-semibold">{z.name}</span>
-      <button type="button" onClick={onClear} className="rounded-full p-1.5 text-ink-3 hover:bg-surface-2" aria-label={`${label} ${z.name} ändern`}>
-        <IconX width={18} height={18} />
-      </button>
-    </div>
-  )
-}
-
-function PairView({ a, b }: { a: string; b: string }) {
+export function PairView({ a, b }: { a: string; b: string }) {
   const engine = useEngine()
   const { hat, umschalten } = useMerkliste()
   const [kopiert, setKopiert] = useState(false)
@@ -169,8 +106,8 @@ function PairView({ a, b }: { a: string; b: string }) {
           <button type="button" onClick={teilen} className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2.5 text-sm font-semibold hover:bg-surface-2">
             <IconShare width={18} height={18} /> {kopiert ? 'Link kopiert' : 'Teilen'}
           </button>
-          <a href={href({ name: 'vergleich', a: b, b: a })} className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2.5 text-sm font-semibold hover:bg-surface-2">
-            <IconSwap width={18} height={18} /> Im Vergleich öffnen
+          <a href={href({ name: 'vergleich', z: [a, b] })} className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2.5 text-sm font-semibold hover:bg-surface-2">
+            <IconPlus width={18} height={18} /> Weitere Zutat kombinieren
           </a>
         </div>
       </section>
@@ -240,13 +177,20 @@ function PairView({ a, b }: { a: string; b: string }) {
         )}
       </Abschnitt>
 
-      <Abschnitt titel="Dritte Zutat gesucht?" untertitel="Zutaten, die zu beiden gut passen (der schwächere der beiden Scores zählt).">
+      <Abschnitt titel="Dritte Zutat gesucht?" untertitel="Zutaten, die zu beiden gut passen (der schwächere Score zählt). Antippen, um eine Kombination aus drei Zutaten zu prüfen.">
         <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {dritte.map((d) => (
             <li key={d.slug}>
-              <a href={href({ name: 'zutat', slug: d.slug, modus: 'beste' })} className="flex items-center justify-between gap-3 rounded-2xl bg-surface-2 px-4 py-3 hover:bg-accent-soft">
+              <a
+                href={href({ name: 'vergleich', z: [a, b, d.slug] })}
+                className="flex items-center justify-between gap-3 rounded-2xl bg-surface-2 px-4 py-3 hover:bg-accent-soft"
+                aria-label={`${engine.bySlug.get(d.slug)!.name} hinzufügen: passt ${d.x} zu ${ia.name} und ${d.y} zu ${ib.name}`}
+              >
                 <span className="font-semibold">{engine.bySlug.get(d.slug)!.name}</span>
-                <span className="text-xs text-ink-2 tabular-nums" title={`${ia.name}: ${d.x}, ${ib.name}: ${d.y}`}>{d.x} · {d.y}</span>
+                <span className="flex items-center gap-2 text-xs text-ink-2 tabular-nums">
+                  {d.x} · {d.y}
+                  <IconPlus width={16} height={16} className="text-accent" />
+                </span>
               </a>
             </li>
           ))}
@@ -255,7 +199,7 @@ function PairView({ a, b }: { a: string; b: string }) {
 
       <Abschnitt titel="Quellen">
         <ul className="space-y-1.5 text-sm text-ink-2">
-          <li>Aromastoffe & Geruchsbeschreibungen: FlavorDB (Garg et al. 2018), CC BY-NC-SA 3.0 – Einträge „{ia.flavordb.name}“ und „{ib.flavordb.name}“.</li>
+          <li>Aromastoffe & Geruchsbeschreibungen: FlavorDB (Garg et al. 2018), CC BY-NC-SA 3.0 – {[ia, ib].map((i) => (i.flavordb ? `„${i.flavordb.name}“` : `kein Eintrag für ${i.name}`)).join(', ')}.</li>
           <li>Rezepte: Ahn et al. (2011), Sci. Rep. 1:196 – 56 498 Rezepte aus 11 Regionen.</li>
           {[ia, ib].map((i) => i.fdc && <li key={i.slug}>Nährwerte {i.name}: USDA FoodData Central, SR Legacy #{i.fdc.fdc_id} „{i.fdc.beschreibung}“ (CC0).</li>)}
           <li>Sauer, bitter, umami und Textur: kuratierte Einschätzung (0–3). <a href={href({ name: 'methodik' })} className="font-semibold text-accent">Methodik ansehen</a></li>

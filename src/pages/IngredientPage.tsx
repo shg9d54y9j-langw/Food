@@ -6,7 +6,7 @@ import { SearchBox } from '../components/SearchBox'
 import { REGION_NAME } from '../lib/format'
 import { href, navigate } from '../lib/router'
 import type { EvidenzLabel } from '../lib/scoring'
-import { useZuletzt } from '../lib/store'
+import { useAusgeblendet, useZuletzt } from '../lib/store'
 import { useEngine } from '../lib/useEngine'
 
 const SCHRITT = 12
@@ -14,6 +14,7 @@ const SCHRITT = 12
 export function IngredientPage({ slug, modus }: { slug: string; modus: 'beste' | 'ueberraschend' }) {
   const engine = useEngine()
   const { merken } = useZuletzt()
+  const versteckt = useAusgeblendet()
   const z = engine.bySlug.get(slug)
   const [kategorie, setKategorie] = useState<string | null>(null)
   const [evidenz, setEvidenz] = useState<EvidenzLabel | null>(null)
@@ -22,7 +23,7 @@ export function IngredientPage({ slug, modus }: { slug: string; modus: 'beste' |
   const ueber = modus === 'ueberraschend'
 
   const alle = useMemo(() => (z ? engine.partners(slug, { ueberraschung: ueber, region: region || undefined }) : []), [engine, slug, ueber, region, z])
-  const gefiltert = alle.filter((r) => (!kategorie || engine.bySlug.get(r.b)!.kategorie === kategorie) && (!evidenz || r.abzeichen.includes(evidenz)))
+  const gefiltert = alle.filter((r) => !versteckt.liste.includes(r.b) && (!kategorie || engine.bySlug.get(r.b)!.kategorie === kategorie) && (!evidenz || r.abzeichen.includes(evidenz)))
   const kategorien = useMemo(() => [...new Set(alle.map((r) => engine.bySlug.get(r.b)!.kategorie))].sort((a, b) => a.localeCompare(b, 'de')), [alle, engine])
 
   if (!z)
@@ -51,7 +52,7 @@ export function IngredientPage({ slug, modus }: { slug: string; modus: 'beste' |
         {z.synonyme.length > 0 && <p className="mt-1 text-sm text-ink-2">Auch: {z.synonyme.join(', ')}</p>}
         {(!z.aroma_verfuegbar || !hatRezepte) && (
           <p className="mt-3 rounded-2xl border border-dashed border-line px-4 py-2.5 text-sm text-ink-2">
-            Datenlücke: {!z.aroma_verfuegbar && 'Für diese Zutat gibt es in FlavorDB zu wenige spezifische Aromastoffe – der Aroma-Teil wird neutral angesetzt. '}
+            Datenlücke: {!z.aroma_verfuegbar && (z.flavordb ? 'Für diese Zutat gibt es in FlavorDB zu wenige spezifische Aromastoffe' : 'Für diese Zutat gibt es keinen FlavorDB-Eintrag') + ' – der Aroma-Teil wird neutral angesetzt. '}
             {!hatRezepte && 'Sie kommt in den Rezeptdaten nicht vor – der Rezept-Teil wird neutral angesetzt.'}
           </p>
         )}
@@ -87,6 +88,14 @@ export function IngredientPage({ slug, modus }: { slug: string; modus: 'beste' |
           {ueber
             ? `${gefiltert.length} überraschende Partner: viele gemeinsame Aromastoffe, aber selten zusammen in Rezepten.`
             : `${gefiltert.length} Partner, sortiert nach Score.`}
+          {versteckt.liste.length > 0 && (
+            <>
+              {' '}
+              <button type="button" onClick={versteckt.leeren} className="font-semibold text-accent underline underline-offset-2">
+                {versteckt.liste.length} ausgeblendete wieder zeigen
+              </button>
+            </>
+          )}
         </p>
         {hatRezepte && (
           <label className="flex items-center gap-2 text-sm">
