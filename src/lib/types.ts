@@ -14,10 +14,10 @@ export interface Schwelle {
 export interface Compound {
   id: number
   name: string
-  deskriptoren_en: string[]
+  deskriptoren_en?: string[]
   deskriptoren_de: string[]
   familien: string[]
-  geruch_text_en: string | null
+  geruch_text_en?: string | null
   fema: boolean
   mw: number
   schwelle: Schwelle | null

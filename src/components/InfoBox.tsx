@@ -3,7 +3,13 @@ import { IconInfo, IconX } from './Icons'
 
 /** Hinweis zur Grenze der Shared-Compound-Hypothese; schließbar (für die Sitzung). */
 export function HypotheseInfo({ schliessbar = true }: { schliessbar?: boolean }) {
-  const [zu, setZu] = useState(() => schliessbar && sessionStorage.getItem('fp-info-zu') === '1')
+  const [zu, setZu] = useState(() => {
+    try {
+      return schliessbar && sessionStorage.getItem('fp-info-zu') === '1'
+    } catch {
+      return false
+    }
+  })
   if (zu) return null
   return (
     <aside className="flex gap-3 rounded-3xl border border-line bg-surface-2 p-4 text-sm" aria-label="Hinweis zur Methode">
@@ -22,7 +28,7 @@ export function HypotheseInfo({ schliessbar = true }: { schliessbar?: boolean })
           className="self-start rounded-full p-1.5 text-ink-3 hover:bg-surface-3"
           aria-label="Hinweis schließen"
           onClick={() => {
-            sessionStorage.setItem('fp-info-zu', '1')
+            (() => { try { sessionStorage.setItem('fp-info-zu', '1') } catch { /* ohne Speicher */ } })()
             setZu(true)
           }}
         >

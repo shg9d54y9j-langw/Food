@@ -4,7 +4,9 @@ import { HypotheseInfo } from '../components/InfoBox'
 import { SearchBox } from '../components/SearchBox'
 import { zahl } from '../lib/format'
 import { href, navigate } from '../lib/router'
-import { useZuletzt } from '../lib/store'
+import { useIntro, useZuletzt } from '../lib/store'
+import { ScoreRing } from '../components/ScoreRing'
+import { EvidenzBadge, UeberraschungBadge } from '../components/Badges'
 import { useEngine } from '../lib/useEngine'
 
 const BEISPIELE = ['tomate', 'erdbeere', 'kaffee', 'kakao', 'lachs', 'parmesan', 'apfel', 'ingwer']
@@ -17,6 +19,7 @@ const KATEGORIE_EMOJI: Record<string, string> = {
 export function HomePage() {
   const engine = useEngine()
   const { liste: zuletzt, merken } = useZuletzt()
+  const intro = useIntro()
   const geh = (slug: string) => {
     merken(slug)
     navigate({ name: 'zutat', slug, modus: 'beste' })
@@ -59,11 +62,37 @@ export function HomePage() {
               {engine.bySlug.get(s)!.name}
             </button>
           ))}
+          <a href={href({ name: 'vorhanden', z: [] })} className="rounded-full border border-dashed border-ink-3 px-4 py-2 text-sm font-semibold text-ink-2 transition hover:border-accent hover:text-accent">
+            Was habe ich da?
+          </a>
           <button type="button" onClick={zufall} className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-bg transition hover:opacity-90">
             <IconDice width={16} height={16} /> Zufällig
           </button>
         </div>
       </section>
+
+      {!intro.gesehen && (
+        <section aria-labelledby="intro-titel" className="fade-in rounded-[2rem] border border-line bg-surface p-5 shadow-soft sm:p-7">
+          <div className="flex items-start justify-between gap-4">
+            <h2 id="intro-titel" className="text-xl font-bold">Kurz erklärt: So liest du die Ergebnisse</h2>
+            <button type="button" onClick={intro.fertig} className="shrink-0 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-ink">Verstanden</button>
+          </div>
+          <ul className="mt-5 grid gap-5 sm:grid-cols-3">
+            <li className="flex gap-3">
+              <ScoreRing score={82} size={52} label={false} />
+              <p className="text-sm text-ink-2"><b className="text-ink">Score 0–100:</b> Aroma, Geschmack, Textur und Rezepte zusammen. Antippen zeigt, woraus er sich ergibt.</p>
+            </li>
+            <li className="space-y-2">
+              <div className="flex flex-wrap gap-1.5"><EvidenzBadge label="Kulinarisch etabliert" kurz /><EvidenzBadge label="Molekular belegt" kurz /><EvidenzBadge label="Hypothese" kurz /></div>
+              <p className="text-sm text-ink-2"><b className="text-ink">Labels</b> sagen, worauf der Score beruht: häufig in Rezepten, viele gemeinsame Aromastoffe – oder ein Vorschlag.</p>
+            </li>
+            <li className="space-y-2">
+              <UeberraschungBadge />
+              <p className="text-sm text-ink-2"><b className="text-ink">Überraschend:</b> ähnliche Aromen, aber in Rezepten selten zusammen – zum Ausprobieren.</p>
+            </li>
+          </ul>
+        </section>
+      )}
 
       <section aria-labelledby="so-gehts" className="grid gap-4 sm:grid-cols-3">
         <h2 id="so-gehts" className="sr-only">So funktioniert’s</h2>

@@ -70,6 +70,42 @@ export function useAusgeblendet() {
   return { liste, umschalten, leeren }
 }
 
+/** Gemerkte Kombinationen (3–5 Zutaten), je als sortierte Slug-Liste. */
+export function useKombis() {
+  const [liste, setListe] = useStored<string[][]>('fp-kombis', [])
+  const key = (z: string[]) => [...z].sort().join('|')
+  const hat = useCallback((z: string[]) => liste.some((k) => key(k) === key(z)), [liste])
+  const umschalten = useCallback(
+    (z: string[]) => setListe((l) => (l.some((k) => key(k) === key(z)) ? l.filter((k) => key(k) !== key(z)) : [z, ...l])),
+    [setListe],
+  )
+  return { liste, hat, umschalten }
+}
+
+/** Eigene Bewertung ausprobierter Paare: 1 = hat geschmeckt, -1 = nicht meins. Nur in diesem Browser. */
+export function useBewertungen() {
+  const [map, setMap] = useStored<Record<string, 1 | -1>>('fp-bewertung', {})
+  const key = (a: string, b: string) => [a, b].sort().join('|')
+  const von = useCallback((a: string, b: string): 1 | -1 | 0 => map[key(a, b)] ?? 0, [map])
+  const setze = useCallback(
+    (a: string, b: string, v: 1 | -1) =>
+      setMap((m) => {
+        const n = { ...m }
+        if (n[key(a, b)] === v) delete n[key(a, b)]
+        else n[key(a, b)] = v
+        return n
+      }),
+    [setMap],
+  )
+  return { map, von, setze }
+}
+
+/** Einführung beim ersten Besuch (einmal ausblendbar). */
+export function useIntro() {
+  const [gesehen, setGesehen] = useStored<boolean>('fp-intro', false)
+  return { gesehen, fertig: useCallback(() => setGesehen(true), [setGesehen]) }
+}
+
 export type Theme = 'hell' | 'dunkel' | 'system'
 
 export function useTheme() {

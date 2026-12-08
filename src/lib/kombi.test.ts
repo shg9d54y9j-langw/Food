@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { loadDatasetNode } from './data/loadNode'
-import { kombi, vorschlaege } from './kombi'
+import { besteTeilkombis, kombi, vorschlaege } from './kombi'
 import { PairingEngine } from './scoring'
 
 let engine: PairingEngine
@@ -33,5 +33,15 @@ describe('Kombination', () => {
     const v = vorschlaege(engine, z, k.hinweise, [erst])
     expect(v.map((x) => x.slug)).not.toContain(erst)
     for (const s of z) expect(v.map((x) => x.slug)).not.toContain(s)
+  })
+  it('findet die beste Teilkombination aus vorhandenen Zutaten', () => {
+    const vorrat = ['tomate', 'mozzarella', 'basilikum', 'kaffee', 'lachs', 'erdbeere']
+    const top = besteTeilkombis(engine, vorrat, 3, 2)
+    expect(top).toHaveLength(2)
+    expect(top[0].score).toBeGreaterThanOrEqual(top[1].score)
+    // vollständige Suche: keine andere Dreierkombination ist besser
+    let best = 0
+    for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) for (let k = j + 1; k < 6; k++) best = Math.max(best, kombi(engine, [vorrat[i], vorrat[j], vorrat[k]]).score)
+    expect(top[0].score).toBe(best)
   })
 })

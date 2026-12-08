@@ -77,3 +77,22 @@ export function vorschlaege(engine: PairingEngine, slugs: string[], hinweise: Ko
     .slice(0, n)
     .map(({ slug, min, behebt }) => ({ slug, min, behebt }))
 }
+
+/** Beste Teilkombinationen fester Größe aus vorhandenen Zutaten (vollständige Suche; bei ≤ 12 Zutaten schnell). */
+export function besteTeilkombis(engine: PairingEngine, slugs: string[], groesse: number, n = 3): (KombiErgebnis & { zutaten: string[] })[] {
+  const out: { z: string[]; k: KombiErgebnis }[] = []
+  const wahl: string[] = []
+  const rek = (start: number) => {
+    if (wahl.length === groesse) {
+      out.push({ z: [...wahl], k: kombi(engine, wahl) })
+      return
+    }
+    for (let i = start; i < slugs.length; i++) {
+      wahl.push(slugs[i])
+      rek(i + 1)
+      wahl.pop()
+    }
+  }
+  if (groesse >= 2 && groesse <= slugs.length) rek(0)
+  return out.sort((x, y) => y.k.score - x.k.score).slice(0, n).map((x) => ({ ...x.k, zutaten: x.z }))
+}

@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { href } from '../lib/router'
 import type { PairResult } from '../lib/scoring'
-import { useAusgeblendet, useMerkliste } from '../lib/store'
+import { belastbarkeit } from '../lib/insight'
+import { useAusgeblendet, useBewertungen, useMerkliste } from '../lib/store'
 import { useEngine } from '../lib/useEngine'
 import { EvidenzBadge, UeberraschungBadge } from './Badges'
 import { Breakdown } from './Breakdown'
@@ -23,6 +24,8 @@ export function PartnerCard({ r, rang, titel }: { r: PairResult; rang: number; t
   const [offen, setOffen] = useState(false)
   const { hat, umschalten } = useMerkliste()
   const ausgeblendet = useAusgeblendet()
+  const bewertung = useBewertungen().von(r.a, r.b)
+  const wenig = belastbarkeit(r).stufe === 'gering'
   const b = engine.bySlug.get(r.b)!
   const a = engine.bySlug.get(r.a)!
   const gemerkt = hat(r.a, r.b)
@@ -42,6 +45,16 @@ export function PartnerCard({ r, rang, titel }: { r: PairResult; rang: number; t
             <EvidenzBadge label={r.label} kurz />
             {r.abzeichen.includes('Molekular belegt') && r.label !== 'Molekular belegt' && <EvidenzBadge label="Molekular belegt" kurz />}
             {r.ueberraschung && <UeberraschungBadge />}
+            {wenig && (
+              <span className="inline-flex items-center rounded-full border border-dashed border-line px-2.5 py-1 text-xs font-semibold text-ink-3" title="Wenige Aroma- und Rezeptdaten – der Score ist unsicher">
+                wenig belastbar
+              </span>
+            )}
+            {bewertung !== 0 && (
+              <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${bewertung === 1 ? 'bg-ok-soft text-ok' : 'bg-hyp-soft text-hyp'}`}>
+                {bewertung === 1 ? 'Hat dir geschmeckt' : 'Nicht dein Fall'}
+              </span>
+            )}
           </div>
         </a>
         <div className="flex shrink-0 flex-col items-center gap-1">

@@ -10,7 +10,8 @@ import { TasteCompare } from '../components/TasteCompare'
 import { LABEL_INFO, REGION_NAME, zahl } from '../lib/format'
 import { href } from '../lib/router'
 import { KombiPage } from './KombiPage'
-import { useMerkliste } from '../lib/store'
+import { belastbarkeit, zusammenfassung } from '../lib/insight'
+import { useBewertungen, useMerkliste } from '../lib/store'
 import { tipps } from '../lib/tips'
 import { pairKey } from '../lib/types'
 import { useEngine } from '../lib/useEngine'
@@ -45,6 +46,9 @@ export function PairView({ a, b }: { a: string; b: string }) {
   const pb = engine.profile.get(b)
   const gemerkt = hat(a, b)
   const tp = tipps(r, ia, ib, pa, pb)
+  const bel = belastbarkeit(r)
+  const bewertung = useBewertungen()
+  const meine = bewertung.von(a, b)
 
   const regionen = useMemo(() => {
     const pr = engine.data.recipes.paar_region[pairKey(a, b)] ?? {}
@@ -96,7 +100,12 @@ export function PairView({ a, b }: { a: string; b: string }) {
               {r.abzeichen.map((l) => <EvidenzBadge key={l} label={l} />)}
               {r.ueberraschung && <UeberraschungBadge />}
             </div>
-            <p className="mt-3 text-sm text-ink-2">{LABEL_INFO[r.label].text}</p>
+            <p className="mt-3 text-pretty text-ink">{zusammenfassung(engine, r)}</p>
+            <p className="mt-2 text-sm text-ink-2">{LABEL_INFO[r.label].text}</p>
+            <p className="mt-2 text-xs text-ink-3">
+              Datenlage: <b className="text-ink-2">{bel.stufe === 'hoch' ? 'gut belegt' : bel.stufe === 'mittel' ? 'teilweise belegt' : 'wenig belastbar'}</b>
+              {bel.gruende.length > 0 && ` – ${bel.gruende.join(', ')}`}
+            </p>
           </div>
         </div>
         <div className="mt-6 flex flex-wrap justify-center gap-2 sm:justify-start">
@@ -106,6 +115,15 @@ export function PairView({ a, b }: { a: string; b: string }) {
           <button type="button" onClick={teilen} className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2.5 text-sm font-semibold hover:bg-surface-2">
             <IconShare width={18} height={18} /> {kopiert ? 'Link kopiert' : 'Teilen'}
           </button>
+          <span className="inline-flex items-center gap-1 rounded-full border border-line p-1" role="group" aria-label="Eigene Bewertung (nur in diesem Browser)">
+            <span className="px-2 text-xs text-ink-3">Probiert?</span>
+            <button type="button" onClick={() => bewertung.setze(a, b, 1)} aria-pressed={meine === 1} className={`rounded-full px-3 py-1.5 text-sm font-semibold ${meine === 1 ? 'bg-ok-soft text-ok' : 'hover:bg-surface-2'}`}>
+              Schmeckt
+            </button>
+            <button type="button" onClick={() => bewertung.setze(a, b, -1)} aria-pressed={meine === -1} className={`rounded-full px-3 py-1.5 text-sm font-semibold ${meine === -1 ? 'bg-hyp-soft text-hyp' : 'hover:bg-surface-2'}`}>
+              Nicht meins
+            </button>
+          </span>
           <a href={href({ name: 'vergleich', z: [a, b] })} className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2.5 text-sm font-semibold hover:bg-surface-2">
             <IconPlus width={18} height={18} /> Weitere Zutat kombinieren
           </a>

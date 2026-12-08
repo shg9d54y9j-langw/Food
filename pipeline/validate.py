@@ -21,6 +21,10 @@ warnungen: list[str] = []
 infos: list[str] = []
 
 
+_ip = RAW / "build_intern.json"  # von build.py: kuratierte Rohstufen (nicht ausgeliefert)
+intern: dict = json.loads(_ip.read_text(encoding="utf-8")) if _ip.exists() else {}
+
+
 def load(name: str):
     path = OUT / name
     if not path.exists():
@@ -95,7 +99,7 @@ def main() -> int:
             neutral.append(s)
 
         # FDC gegen kuratierte Einschätzung (Plausibilität beider Seiten)
-        roh = i["kuratiert_roh"]
+        roh = intern.get(s) or {k: round(v * 3) for k, v in {**i["geschmack"], **i["textur"]}.items()}
         for g, src in i["geschmack_herkunft"].items():
             if src.startswith("USDA"):
                 fdc_level = round(i["geschmack"][g] * 3)
@@ -150,7 +154,8 @@ def main() -> int:
         infos.append(f"Trigeminales Molekül in FlavorDB, Tag kuratiert 0 (Konzentration unbekannt): {', '.join(trig_hinweise)}")
     if aehnlich:
         warnungen.append(f"Aromaprofil nahezu identisch mit anderer Zutat (Jaccard ≥ 0,9; als Hinweis in den Daten): {', '.join(aehnlich)}")
-    untranslated = sum(1 for c in compounds if c["deskriptoren_de"] == c["deskriptoren_en"] and c["deskriptoren_en"])
+    unue = RAW / "unuebersetzte_deskriptoren.txt"
+    untranslated = len([z for z in unue.read_text(encoding="utf-8").splitlines() if z.strip()]) if unue.exists() else 0
     infos.append(f"{len(ingredients)} Zutaten, {len(compounds)} Aromastoffe, {recipes['rezepte_gesamt']} Rezepte")
     infos.append(f"Unspezifisches FlavorDB-Basisset entfernt: {meta['basisset_ausgeschlossen']} Moleküle")
     for a in meta["ausgeschlossen"]:

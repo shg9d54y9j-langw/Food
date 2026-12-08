@@ -8,6 +8,7 @@ import { href, navigate } from '../lib/router'
 import type { EvidenzLabel } from '../lib/scoring'
 import { useAusgeblendet, useZuletzt } from '../lib/store'
 import { useEngine } from '../lib/useEngine'
+import { FAMILIEN, type Familie } from '../lib/types'
 
 const SCHRITT = 12
 
@@ -19,11 +20,18 @@ export function IngredientPage({ slug, modus }: { slug: string; modus: 'beste' |
   const [kategorie, setKategorie] = useState<string | null>(null)
   const [evidenz, setEvidenz] = useState<EvidenzLabel | null>(null)
   const [region, setRegion] = useState('')
+  const [nurKueche, setNurKueche] = useState(false)
+  const [duft, setDuft] = useState<Familie | null>(null)
   const [anzahl, setAnzahl] = useState(SCHRITT)
   const ueber = modus === 'ueberraschend'
 
   const alle = useMemo(() => (z ? engine.partners(slug, { ueberraschung: ueber, region: region || undefined }) : []), [engine, slug, ueber, region, z])
-  const gefiltert = alle.filter((r) => !versteckt.liste.includes(r.b) && (!kategorie || engine.bySlug.get(r.b)!.kategorie === kategorie) && (!evidenz || r.abzeichen.includes(evidenz)))
+  // Duftnote: die Familie gehört zu den drei stärksten im Profil des Partners
+  const top3 = (s: string) => {
+    const p = engine.profile.get(s)
+    return p ? FAMILIEN.filter((f) => p[f] > 0).sort((x, y) => p[y] - p[x]).slice(0, 3) : []
+  }
+  const gefiltert = alle.filter((r) => !versteckt.liste.includes(r.b) && (!duft || top3(r.b).includes(duft)) && (!region || !nurKueche || (r.kulinarisch?.gemeinsam ?? 0) >= 3) && (!kategorie || engine.bySlug.get(r.b)!.kategorie === kategorie) && (!evidenz || r.abzeichen.includes(evidenz)))
   const kategorien = useMemo(() => [...new Set(alle.map((r) => engine.bySlug.get(r.b)!.kategorie))].sort((a, b) => a.localeCompare(b, 'de')), [alle, engine])
 
   if (!z)
@@ -72,7 +80,7 @@ export function IngredientPage({ slug, modus }: { slug: string; modus: 'beste' |
           ))}
         </nav>
         <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
-          <Chip an={!kategorie && !evidenz} onClick={() => { setKategorie(null); setEvidenz(null); setAnzahl(SCHRITT) }}>Alle</Chip>
+          <Chip an={!kategorie && !evidenz && !duft} onClick={() => { setKategorie(null); setEvidenz(null); setDuft(null); setAnzahl(SCHRITT) }}>Alle</Chip>
           {(['Kulinarisch etabliert', 'Molekular belegt'] as const).map((e) => (
             <Chip key={e} an={evidenz === e} onClick={() => { setEvidenz(evidenz === e ? null : e); setAnzahl(SCHRITT) }}>{e === 'Kulinarisch etabliert' ? '✓ Etabliert' : '⬡ Molekular'}</Chip>
           ))}
@@ -81,6 +89,14 @@ export function IngredientPage({ slug, modus }: { slug: string; modus: 'beste' |
             <Chip key={k} an={kategorie === k} onClick={() => { setKategorie(kategorie === k ? null : k); setAnzahl(SCHRITT) }}>{k}</Chip>
           ))}
         </div>
+        {z.aroma_verfuegbar && (
+          <div className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Nach Duftnote filtern">
+            <span className="shrink-0 text-xs font-semibold text-ink-3">Duftnote</span>
+            {FAMILIEN.map((f) => (
+              <Chip key={f} an={duft === f} onClick={() => { setDuft(duft === f ? null : f); setAnzahl(SCHRITT) }}>{f}</Chip>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -106,6 +122,12 @@ export function IngredientPage({ slug, modus }: { slug: string; modus: 'beste' |
                 <option key={r} value={r}>{REGION_NAME[r] ?? r}</option>
               ))}
             </select>
+          </label>
+        )}
+        {hatRezepte && region && (
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={nurKueche} onChange={(e) => setNurKueche(e.target.checked)} className="h-4 w-4 accent-[var(--accent)]" />
+            nur Partner, die dort mindestens 3-mal gemeinsam vorkommen
           </label>
         )}
       </div>

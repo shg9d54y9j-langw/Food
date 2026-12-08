@@ -7,10 +7,13 @@ export type Route =
   | { name: 'paar'; a: string; b: string }
   /** 0–5 Zutaten: 2 = Paar-Detail, ab 3 = Kombination */
   | { name: 'vergleich'; z: string[] }
+  /** „Was habe ich da?“: bis zu 12 vorhandene Zutaten */
+  | { name: 'vorhanden'; z: string[] }
   | { name: 'methodik' }
   | { name: 'merkliste' }
 
 export const MAX_KOMBI = 5
+export const MAX_VORHANDEN = 12
 
 export function parse(hash: string): Route {
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent)
@@ -21,6 +24,8 @@ export function parse(hash: string): Route {
       return parts[1] && parts[2] ? { name: 'paar', a: parts[1], b: parts[2] } : { name: 'vergleich', z: [] }
     case 'vergleich':
       return { name: 'vergleich', z: [...new Set(parts.slice(1))].slice(0, MAX_KOMBI) }
+    case 'vorhanden':
+      return { name: 'vorhanden', z: [...new Set(parts.slice(1))].slice(0, MAX_VORHANDEN) }
     case 'methodik':
       return { name: 'methodik' }
     case 'merkliste':
@@ -40,6 +45,8 @@ export function href(r: Route): string {
       return `#/paar/${r.a}/${r.b}`
     case 'vergleich':
       return `#/vergleich${r.z.map((s) => `/${s}`).join('')}`
+    case 'vorhanden':
+      return `#/vorhanden${r.z.map((s) => `/${s}`).join('')}`
     case 'methodik':
       return '#/methodik'
     case 'merkliste':

@@ -1,5 +1,6 @@
 /** Lädt die statischen Daten im Browser (relativ zur Seite, funktioniert auch in Unterordnern). */
 import type { Dataset } from '../types'
+import { entpackeRezepte } from './decode'
 
 export async function loadDataset(): Promise<Dataset> {
   const get = async (f: string) => {
@@ -10,5 +11,5 @@ export async function loadDataset(): Promise<Dataset> {
   const [ingredients, compounds, recipes, meta] = await Promise.all(
     ['ingredients.json', 'compounds.json', 'recipes.json', 'meta.json'].map(get),
   )
-  return { ingredients, compounds, recipes, meta }
+  return { ingredients, compounds, recipes: entpackeRezepte(recipes), meta }
 }

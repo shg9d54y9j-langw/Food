@@ -1,12 +1,12 @@
 import { useMemo } from 'react'
 import { EvidenzBadge } from '../components/Badges'
-import { IconPlus, IconSwap, IconX } from '../components/Icons'
+import { IconHeart, IconPlus, IconSwap, IconX } from '../components/Icons'
 import { ScoreRing } from '../components/ScoreRing'
 import { SearchBox } from '../components/SearchBox'
 import { GESCHMACK_NAME, TEXTUR_NAME, scoreWort } from '../lib/format'
 import { kombi, vorschlaege } from '../lib/kombi'
 import { href, MAX_KOMBI, navigate } from '../lib/router'
-import { useAusgeblendet } from '../lib/store'
+import { useAusgeblendet, useKombis } from '../lib/store'
 import { GESCHMACK, TEXTUR } from '../lib/types'
 import { useEngine } from '../lib/useEngine'
 import { PairView } from './PairPage'
@@ -35,7 +35,10 @@ export function KombiPage({ z }: { z: string[] }) {
     <div className="space-y-6">
       <header>
         <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Kombinieren</h1>
-        <p className="mt-1 text-ink-2">Zwei Zutaten vergleichen oder bis zu {MAX_KOMBI} zu einem Teller zusammenstellen.</p>
+        <p className="mt-1 text-ink-2">
+          Zwei Zutaten vergleichen oder bis zu {MAX_KOMBI} zu einem Teller zusammenstellen. Du hast schon Zutaten da?{' '}
+          <a href={href({ name: 'vorhanden', z: zs })} className="font-semibold text-accent underline underline-offset-2">Was habe ich da?</a>
+        </p>
       </header>
 
       <div className="rounded-[2rem] border border-line bg-surface p-4 shadow-soft sm:p-5">
@@ -108,6 +111,8 @@ function KombiView({ z, onSetze, versteckt }: { z: string[]; onSetze: (z: string
     [engine, z],
   )
   const name = (s: string) => engine.bySlug.get(s)!.name
+  const kombis = useKombis()
+  const gemerkt = kombis.hat(z)
 
   return (
     <div className="space-y-6">
@@ -124,6 +129,9 @@ function KombiView({ z, onSetze, versteckt }: { z: string[]; onSetze: (z: string
               mit {k.schwaechstes.score}.
             </p>
             <p className="mt-2 text-xs text-ink-3">Gesamtwert = Mittel aus Durchschnitt und schwächstem Paar – ein unpassendes Paar fällt so deutlich ins Gewicht.</p>
+            <button type="button" onClick={() => kombis.umschalten(z)} aria-pressed={gemerkt} className={`mt-4 inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold ${gemerkt ? 'bg-accent text-accent-ink' : 'bg-accent-soft text-accent'}`}>
+              <IconHeart filled={gemerkt} width={18} height={18} /> {gemerkt ? 'Kombination gemerkt' : 'Kombination merken'}
+            </button>
           </div>
         </div>
         {ohne.score > k.score + 2 && (

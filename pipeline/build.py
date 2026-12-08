@@ -477,6 +477,18 @@ def main() -> int:
         ],
     }
     write = lambda name, obj: (OUT / name).write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    # Interna für validate.py (nicht ausgeliefert): kuratierte Rohstufen
+    (RAW / "build_intern.json").write_text(json.dumps({i["slug"]: i["kuratiert_roh"] for i in ingredients}), encoding="utf-8")
+    for i in ingredients:
+        del i["kuratiert_roh"]
+    # Ausgeliefert wird nur, was die App nutzt (englische Rohtexte bleiben im FlavorDB-Cache)
+    for c in compounds.values():
+        c.pop("deskriptoren_en", None)
+        c.pop("geruch_text_en", None)
+    # Regionale Paarzahlen kompakt: Liste je Paar in der Reihenfolge von regionen_reihenfolge (App entpackt beim Laden)
+    reihenfolge = sorted(recipes["regionen"])
+    recipes["regionen_reihenfolge"] = reihenfolge
+    recipes["paar_region_kompakt"] = {k: [v.get(r, 0) for r in reihenfolge] for k, v in recipes.pop("paar_region").items()}
     write("ingredients.json", ingredients)
     write("compounds.json", sorted(compounds.values(), key=lambda c: c["id"]))
     write("recipes.json", recipes)

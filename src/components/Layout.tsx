@@ -12,7 +12,7 @@ const NAV = [
 
 function aktivFuer(route: Route): string {
   if (route.name === 'zutat' || route.name === 'start') return 'start'
-  if (route.name === 'paar') return 'vergleich'
+  if (route.name === 'paar' || route.name === 'vorhanden') return 'vergleich'
   return route.name
 }
 
