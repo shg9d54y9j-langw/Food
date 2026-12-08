@@ -44,6 +44,9 @@ def main() -> None:
     slugs = sys.argv[1:]
     ergebnis = []
     for slug in slugs:
+        if slug not in zutaten:
+            print(f"{slug}: unbekannte Zutat – übersprungen", flush=True)
+            continue
         z = zutaten[slug]
         en = (z["flavordb"] or {}).get("name") or mapping[slug]["ahn"][0].replace("_", " ")
         q = urllib.parse.urlencode({"query": ABFRAGE.format(name=en), "resultType": "core", "format": "json", "pageSize": 15})
