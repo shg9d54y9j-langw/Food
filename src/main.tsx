@@ -10,7 +10,15 @@ createRoot(document.getElementById('root')!).render(
 )
 
 // Offline-Nutzung: Service Worker nur im Produktions-Build (im Dev-Server stört er das Neuladen)
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+// und nicht in eingebetteten Rahmen (dort meist verboten)
+const eingebettet = (() => {
+  try {
+    return window.top !== window.self
+  } catch {
+    return true
+  }
+})()
+if (import.meta.env.PROD && !eingebettet && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {
       /* ohne Offline-Modus weiter */

@@ -37,7 +37,14 @@ npm run build     # Typprüfung + statischer Build nach dist/ (auf jedem statisc
   Gesamtwert (Mittel der Paare, zur Hälfte zum schwächsten Paar gezogen), alle Paare, Balance von Geschmack und Textur mit
   Hinweisen aus den Modellregeln (z. B. „Fett ohne Säure“), Vorschläge für die nächste Zutat und Hinweis auf das
   schwächste Glied.
-- **Merkliste** und **ausgeblendete Zutaten** (nur im Browser gespeichert), **Methodik**-Seite.
+- **Was habe ich da?** Bis zu 12 vorhandene Zutaten eintragen; die App findet die stimmigsten Paare, Dreier- und
+  Vierergruppen daraus (vollständige Suche).
+- **Zusammenfassung je Paar** in einem Satz (aus den Teilergebnissen abgeleitet) und **Datenlage**: gut, teilweise oder
+  wenig belegt, mit Begründung; unsichere Paare tragen in Listen den Hinweis „wenig belastbar“.
+- **Filter** nach Evidenz, Kategorie, Duftnote und Küche („nur Partner, die dort mindestens 3-mal gemeinsam vorkommen“).
+- **Merkliste** für Paare und Kombinationen, **eigene Bewertungen** („Schmeckt“ / „Nicht meins“) mit Auswertung, ob der
+  Score den eigenen Geschmack trifft – alles nur im Browser gespeichert und nicht Teil des Scores. **Ausgeblendete
+  Zutaten**, **Methodik**-Seite, kurze **Einführung** beim ersten Besuch.
 - **Offline nutzbar** (Service Worker, installierbar als Web-App).
 - Hell/Dunkel (folgt dem System), mobil mit Tab-Leiste unten, Kontraste nach WCAG AA, Tastatur- und Screenreader-tauglich.
 - Hash-Routing (`#/zutat/tomate`, `#/paar/tomate/basilikum`) – Links lassen sich teilen, kein Server nötig.
@@ -108,6 +115,10 @@ Die Tests (`npm test`) prüfen u. a., dass Klassiker hoch landen und dass der Ke
 **Die Daten in `public/data/` sind abgeleitete Werke und stehen unter CC BY-NC-SA 3.0 – nur nichtkommerzielle Nutzung,
 Namensnennung, Weitergabe unter gleichen Bedingungen.** Nicht genutzte Quellen und Gründe: `docs/DATENQUELLEN.md`.
 
+## Automatische Prüfung
+
+`.github/workflows/ci.yml` führt bei jedem Push Pipeline-Tests, Datenvalidierung, Unit-Tests und Build aus.
+
 ## Weitere Zutaten ergänzen
 
 0. Ohne passenden FlavorDB-Eintrag `flavordb_id` leer lassen: Die Zutat erhält dann nur Rezept-, FDC- und kuratierte Daten.
@@ -121,6 +132,7 @@ Namensnennung, Weitergabe unter gleichen Bedingungen.** Nicht genutzte Quellen u
    und Warnungen prüfen (z. B. FDC-Stufe weicht stark von der Einschätzung ab, identisches Aromaprofil, wenige Rezepte).
 6. Fehlt ein in der Literatur belegter Aromastoff, ihn in `pipeline/kuratiert/literatur.csv` eintragen. Pflicht sind
    PubChem-CID, Quelle, DOI und ein **wörtliches Zitat** aus dem Abstract. Der Stoff muss in irgendeinem FlavorDB-Eintrag
-   vorkommen, sonst fehlen die Deskriptoren.
+   vorkommen, sonst fehlen die Deskriptoren. Kandidaten liefert `python3 pipeline/literatur_kandidaten.py <slug …>`
+   (Europe PMC); das Skript übernimmt nichts automatisch – jede Zeile wird von Hand am Zitat geprüft.
 7. Neue englische Deskriptoren meldet `pipeline/raw/unuebersetzte_deskriptoren.txt` → in `deskriptoren_de.csv` übersetzen
    (`—` blendet nicht aussagekräftige Wörter aus).
