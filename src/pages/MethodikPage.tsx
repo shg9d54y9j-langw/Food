@@ -58,16 +58,16 @@ export function MethodikPage() {
           Teilscores ab und ist keine eigene Messung:
         </p>
         <dl className="space-y-2 text-sm">
-          <div><dt className="inline font-semibold">🤝 Harmonie-Paar: </dt><dd className="inline text-ink-2">Aroma-Teil mindestens {Math.round(HARMONIE_AB * 100)}.</dd></div>
-          <div><dt className="inline font-semibold">⚡ Kontrast-Paar: </dt><dd className="inline text-ink-2">ausgleichende Regeln aus Geschmack und Textur (ohne Umami-Verstärkung, die Ähnlichkeit beschreibt) erreichen mindestens {Math.round(KONTRAST_AB * 100)} von 100.</dd></div>
-          <div><dt className="inline font-semibold">✨ Harmonie & Kontrast: </dt><dd className="inline text-ink-2">beides. Sonst: 🧪 eigenständig.</dd></div>
+          <div><dt className="inline font-semibold">Harmonie-Paar: </dt><dd className="inline text-ink-2">Aroma-Teil mindestens {Math.round(HARMONIE_AB * 100)}.</dd></div>
+          <div><dt className="inline font-semibold">Kontrast-Paar: </dt><dd className="inline text-ink-2">ausgleichende Regeln aus Geschmack und Textur (ohne Umami-Verstärkung, die Ähnlichkeit beschreibt) erreichen mindestens {Math.round(KONTRAST_AB * 100)} von 100.</dd></div>
+          <div><dt className="inline font-semibold">Harmonie & Kontrast: </dt><dd className="inline text-ink-2">beides. Sonst: eigenständig.</dd></div>
         </dl>
         <p className="text-sm text-ink-2">
           <b className="text-ink">Aromarad:</b> die 13 Duftfamilien als Blütenblätter, gruppiert in sieben Duftwelten – angelehnt an das Aromarad der Weinsensorik
           (Noble et al. 1987). Die Fläche eines Blatts entspricht seinem Anteil. <b className="text-ink">Duft-Brücke:</b> Duftfamilien beider Zutaten gegenübergestellt;
           kräftig zur Mitte der gemeinsame Anteil. <b className="text-ink">Venn-Diagramm:</b> Zahl der geruchsaktiven Stoffe nur in A, gemeinsam, nur in B (Überlappung
           nur zur Anschauung, nicht flächentreu). <b className="text-ink">Pairing-Blume:</b> die acht besten Partner, näher an der Mitte = höherer Score innerhalb der
-          gezeigten Spanne. Farben werden nie allein verwendet – jede Duftwelt trägt Emoji und Namen.
+          gezeigten Spanne. Farben werden nie allein verwendet – jede Duftwelt trägt eine Skizze und ihren Namen.
         </p>
       </section>
 

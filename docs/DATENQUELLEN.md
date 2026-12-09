@@ -56,3 +56,16 @@ Legende: ✅ geprüft (Lizenztext selbst gelesen) · ⚠️ nicht abschließend 
 - **Stereoisomere:** FlavorDB ordnet Enantiomere uneinheitlich zu (Linalool steht unter drei CIDs). 74 Gruppen werden
   über die InChI-Konnektivität zu einem Stoff zusammengeführt (Feld `isomere`). Getrennt bleiben Formen, die FlavorDB
   völlig verschieden beschreibt (je ≥ 3 Deskriptoren, keiner gemeinsam), z. B. (+)- und (−)-Limonen.
+
+## Erweiterung um weitere Lebensmittel
+
+- Geprüft wurden 105 zusätzliche Lebensmittel mit eigenem FlavorDB-Eintrag (Urgetreide, seltene Früchte, Edelfische,
+  Wildgeflügel, Wurzelgemüse, Käse, Spirituosen u. a.), wo vorhanden mit Rezeptnamen aus Ahn et al. und USDA-Zuordnung.
+- **Aufgenommen: 30.** Die Pipeline übernimmt nur Zutaten mit genügend spezifischen Aromastoffen oder Rezeptdaten.
+- **Nicht aufgenommen: 72** – fast alle aus FooDB übernommene FlavorDB-Einträge enthalten nur das unspezifische
+  Basisset (0–3 spezifische Stoffe) und keine Rezepte; eine Aussage wäre nicht belastbar. Weitere 3 (Munsterkäse,
+  Limabohne, Weiße Johannisbeere) hatten ein Aromaprofil, das mit einer vorhandenen Zutat identisch ist
+  (FlavorDB-Sammelprofil) und wurden deshalb ebenfalls nicht übernommen.
+- Sensorik der neuen Zutaten (0–3): kuratierte Einschätzung, in der App als „kuratiert“ gekennzeichnet; süß, salzig und
+  Fett wo möglich aus USDA FoodData Central.
+

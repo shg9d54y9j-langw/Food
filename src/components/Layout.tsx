@@ -1,3 +1,4 @@
+import { SkizzenFilter } from './Skizze'
 import type { ReactNode } from 'react'
 import { href, type Route } from '../lib/router'
 import { useMerkliste, useTheme } from '../lib/store'
@@ -61,6 +62,7 @@ export function Layout({ route, children }: { route: Route; children: ReactNode 
         </div>
       </header>
 
+      <SkizzenFilter />
       <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 pt-6 pb-28 sm:px-6 sm:pb-16">
         {children}
       </main>

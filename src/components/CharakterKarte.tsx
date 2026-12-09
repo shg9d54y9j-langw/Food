@@ -1,5 +1,6 @@
 import type { PairResult } from '../lib/scoring'
 import { charakter, HARMONIE_AB, KONTRAST_AB, TYP_INFO } from '../lib/sensorik'
+import { Skizze } from './Skizze'
 
 /** Harmonie oder Kontrast? Zwei Messleisten aus den Teilscores, dazu die tragenden Gegensätze. */
 export function CharakterKarte({ r }: { r: PairResult }) {
@@ -8,15 +9,15 @@ export function CharakterKarte({ r }: { r: PairResult }) {
   return (
     <div className="rounded-3xl bg-surface-2 p-4 sm:p-5">
       <p className="flex items-center gap-2.5">
-        <span aria-hidden className="text-2xl leading-none">{t.emoji}</span>
+        <Skizze name={c.typ} size={40} className="shrink-0 text-ink" />
         <span>
           <b className="block">{t.titel}</b>
           <span className="text-sm text-ink-2">{t.text}</span>
         </span>
       </p>
       <dl className="mt-4 space-y-3">
-        <Leiste titel="🤝 Ähnlichkeit" wert={c.harmonie} schwelle={HARMONIE_AB} leer="keine Aromadaten" />
-        <Leiste titel="⚡ Gegensätze" wert={c.kontrast} schwelle={KONTRAST_AB} />
+        <Leiste titel="Ähnlichkeit" wert={c.harmonie} schwelle={HARMONIE_AB} leer="keine Aromadaten" />
+        <Leiste titel="Gegensätze" wert={c.kontrast} schwelle={KONTRAST_AB} />
       </dl>
       {c.gegensaetze.length > 0 && (
         <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Gegensätze, die sich ausgleichen">

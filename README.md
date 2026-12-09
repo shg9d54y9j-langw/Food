@@ -103,7 +103,14 @@ Die Tests (`npm test`) prüfen u. a., dass Klassiker hoch landen und dass der Ke
   Düfte, Aroma-Teil ≥ 60), Kontrast-Paar (ausgleichende Regeln aus Geschmack/Textur ≥ 50 von 100) oder beides eingeordnet.
   Auf der Zutatenseite gibt es dafür eigene Ansichten. Die Einordnung leitet sich nur aus den Teilscores ab.
 - Farben der Duftwelten: kategoriale Palette, deren Reihenfolge im Rad mit einem Palettenvalidator auf Unterscheidbarkeit
-  auch bei Farbsehschwäche geprüft wurde (hell und dunkel); jede Duftwelt trägt zusätzlich Emoji und Namen.
+  auch bei Farbsehschwäche geprüft wurde (hell und dunkel); jede Duftwelt trägt zusätzlich eine Skizze und ihren Namen.
+
+### Gestaltung
+
+- Schrift: **iA Writer Quattro** (Text; Schreibmaschinen-Anmutung, aber nicht streng gleichbreit) und **IBM Plex Mono**
+  (Überschriften, Zahlen), beide SIL Open Font License, selbst gehostet über Fontsource.
+- Bildsprache: eigene schwarz-weiße Tuscheskizzen (SVG, `src/components/Skizze.tsx`) für Duftfamilien, Kategorien und
+  Paartypen – Kontur, Schraffur und versetzter Zweitstrich, mit einem leichten Verzerrungsfilter. Keine Emojis.
 
 ### Grenzen
 

@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { href } from '../lib/router'
 import type { PairResult } from '../lib/scoring'
-import { hauptwelt, kategorieEmoji } from '../lib/sensorik'
+import { hauptwelt, kategorieSkizze } from '../lib/sensorik'
+import { Skizze } from './Skizze'
 import { useEngine } from '../lib/useEngine'
 
 const S = 340
@@ -63,7 +64,7 @@ export function PairingBlume({ zentrum, partner }: { zentrum: string; partner: P
             >
               <circle cx={x} cy={y} r={30} fill="transparent" />
               <circle cx={x} cy={y} r={21} fill="var(--surface)" stroke={w?.farbe ?? 'var(--line)'} strokeWidth={4} className="transition group-hover:stroke-[6] group-focus-visible:stroke-[var(--ink)]" />
-              <text x={x} y={y + 1} textAnchor="middle" dominantBaseline="central" fontSize={18} aria-hidden>{kategorieEmoji(b.kategorie)}</text>
+              <Skizze name={kategorieSkizze(b.kategorie)} x={x - 13} y={y - 13} size={26} className="text-ink" />
               <text x={seite ? x + seite * 27 : x} y={seite ? y + 4 : unten ? y + 37 : y - 29} textAnchor={seite > 0 ? 'start' : seite < 0 ? 'end' : 'middle'} fontSize={11.5} fontWeight={700} fill="var(--ink)" aria-hidden>
                 {b.name.length > 14 ? b.name.slice(0, 13) + '…' : b.name}
                 <tspan fontWeight={500} fill="var(--ink-2)"> {r.score}</tspan>
@@ -72,7 +73,7 @@ export function PairingBlume({ zentrum, partner }: { zentrum: string; partner: P
           )
         })}
         <circle cx={C} cy={C} r={38} fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth={2} />
-        <text x={C} y={C - 6} textAnchor="middle" dominantBaseline="central" fontSize={22} aria-hidden>{kategorieEmoji(z.kategorie)}</text>
+        <Skizze name={kategorieSkizze(z.kategorie)} x={C - 15} y={C - 26} size={30} className="text-ink" />
         <text x={C} y={C + 16} textAnchor="middle" fontSize={11} fontWeight={800} fill="var(--ink)" aria-hidden>
           {z.name.length > 12 ? z.name.slice(0, 11) + '…' : z.name}
         </text>
@@ -82,7 +83,7 @@ export function PairingBlume({ zentrum, partner }: { zentrum: string; partner: P
         {legende.length > 0 && (
           <span className="mt-1.5 flex flex-wrap justify-center gap-x-3 gap-y-1 text-ink-2">
             {legende.map((w) => (
-              <span key={w.key} className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full" style={{ background: w.farbe }} aria-hidden />{w.emoji} {w.name}</span>
+              <span key={w.key} className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full" style={{ background: w.farbe }} aria-hidden />{w.name}</span>
             ))}
           </span>
         )}

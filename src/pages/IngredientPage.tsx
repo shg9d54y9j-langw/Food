@@ -7,7 +7,8 @@ import { PartnerCard } from '../components/PartnerCard'
 import { SearchBox } from '../components/SearchBox'
 import { REGION_NAME } from '../lib/format'
 import { href, MODI, navigate, type Modus } from '../lib/router'
-import { charakter, FAMILIE_EMOJI, HARMONIE_AB, KONTRAST_AB, kategorieEmoji } from '../lib/sensorik'
+import { charakter, FAMILIE_SKIZZE, HARMONIE_AB, KONTRAST_AB, kategorieSkizze } from '../lib/sensorik'
+import { Skizze } from '../components/Skizze'
 import type { EvidenzLabel } from '../lib/scoring'
 import { useAusgeblendet, useZuletzt } from '../lib/store'
 import { useEngine } from '../lib/useEngine'
@@ -15,7 +16,7 @@ import { FAMILIEN, type Familie } from '../lib/types'
 
 const SCHRITT = 12
 
-const MODUS_NAME: Record<Modus, string> = { beste: 'Beste', harmonie: '🤝 Harmonisch', kontrast: '⚡ Kontrast', ueberraschend: '✦ Überraschend' }
+const MODUS_NAME: Record<Modus, string> = { beste: 'Beste', harmonie: 'Harmonisch', kontrast: 'Kontrast', ueberraschend: 'Überraschend' }
 /** Ab diesem Score kommt ein Partner für Harmonie/Kontrast in Frage – darunter überwiegen Schwächen */
 const MIN_SCORE_TYP = 50
 
@@ -76,7 +77,7 @@ export function IngredientPage({ slug, modus }: { slug: string; modus: Modus }) 
       </div>
 
       <header>
-        <p className="text-sm font-semibold text-ink-3"><span aria-hidden>{kategorieEmoji(z.kategorie)} </span>{z.kategorie}</p>
+        <p className="flex items-center gap-2 text-sm font-semibold text-ink-3"><Skizze name={kategorieSkizze(z.kategorie)} size={26} className="text-ink" />{z.kategorie}</p>
         <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Was passt zu {z.name}?</h1>
         {z.synonyme.length > 0 && <p className="mt-1 text-sm text-ink-2">Auch: {z.synonyme.join(', ')}</p>}
         {(!z.aroma_verfuegbar || !hatRezepte) && (
@@ -133,7 +134,7 @@ export function IngredientPage({ slug, modus }: { slug: string; modus: Modus }) 
           <div className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Nach Duftnote filtern">
             <span className="shrink-0 text-xs font-semibold text-ink-3">Duftnote</span>
             {FAMILIEN.map((f) => (
-              <Chip key={f} an={duft === f} onClick={() => { setDuft(duft === f ? null : f); setAnzahl(SCHRITT) }}><span aria-hidden>{FAMILIE_EMOJI[f]} </span>{f}</Chip>
+              <Chip key={f} an={duft === f} onClick={() => { setDuft(duft === f ? null : f); setAnzahl(SCHRITT) }}><span className="inline-flex items-center gap-1.5"><Skizze name={FAMILIE_SKIZZE[f]} size={18} />{f}</span></Chip>
             ))}
           </div>
         )}

@@ -89,7 +89,9 @@
   --color-hyp: var(--hyp);
   --color-hyp-soft: var(--hyp-soft);
   --shadow-soft: var(--shadow);
-  --font-sans: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  /* Schreibmaschinen-Anmutung, aber gut lesbar: iA Writer Quattro (Duospace) für Text, IBM Plex Mono für Überschriften und Zahlen (beide SIL OFL) */
+  --font-sans: 'iA Writer Quattro', 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-display: 'IBM Plex Mono', 'iA Writer Quattro', ui-monospace, Menlo, monospace;
 }
 
 html {
@@ -101,6 +103,22 @@ html {
 body {
   font-family: var(--font-sans);
   min-height: 100dvh;
+  font-size: 15px;
+  line-height: 1.6;
+}
+/* bewusst ohne Layer: übersteuert die Laufweite der Utility-Klassen für alle Überschriften */
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+h1 {
+  letter-spacing: -0.035em;
+}
+.tabular-nums {
+  font-family: var(--font-display);
 }
 :focus-visible {
   outline: 3px solid var(--accent);

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { FamilienProfil } from '../lib/scoring/families'
-import { FAMILIE_EMOJI, RAD_REIHENFOLGE, weltProfil, weltVon } from '../lib/sensorik'
+import { FAMILIE_SKIZZE, RAD_REIHENFOLGE, weltProfil, weltVon } from '../lib/sensorik'
+import { Skizze } from './Skizze'
 import type { Familie } from '../lib/types'
 
 const S = 300
@@ -67,16 +68,18 @@ export function AromaRad({ name, profil, kompakt = false }: { name: string; prof
                   onBlur={() => setAktiv(null)}
                   className="cursor-pointer outline-none transition-[fill-opacity] focus-visible:stroke-[var(--ink)]"
                 />
-                <text x={lx} y={ly} textAnchor="middle" dominantBaseline="central" fontSize={17} aria-hidden opacity={aktiv && !an ? 0.4 : 1}>
-                  {FAMILIE_EMOJI[f]}
-                </text>
+                <Skizze name={FAMILIE_SKIZZE[f]} x={lx - 11} y={ly - 11} size={22} className="text-ink" opacity={aktiv && !an ? 0.35 : 1} />
               </g>
             )
           })}
           <circle cx={C} cy={C} r={R0 - 3} fill="var(--surface)" stroke="var(--line)" />
-          <text x={C} y={C - 5} textAnchor="middle" fontSize={aktiv ? 10 : 20} fill="var(--ink)" fontWeight={700} aria-hidden>
-            {aktiv ? aktiv.split('/')[0] : top?.welt.emoji}
-          </text>
+          {aktiv ? (
+            <text x={C} y={C - 4} textAnchor="middle" fontSize={10} fill="var(--ink)" fontWeight={700} aria-hidden>
+              {aktiv.split('/')[0]}
+            </text>
+          ) : (
+            top && <Skizze name={top.welt.skizze} x={C - 11} y={C - 20} size={22} className="text-ink" />
+          )}
           <text x={C} y={C + 12} textAnchor="middle" fontSize={10} fill="var(--ink-2)" aria-hidden>
             {aktiv ? pct(profil[aktiv]) : top ? pct(top.anteil) : ''}
           </text>
@@ -85,8 +88,8 @@ export function AromaRad({ name, profil, kompakt = false }: { name: string; prof
       <figcaption className="sr-only">Anteile der Duftwelten am Aromaprofil von {name}</figcaption>
       <ul className={`mt-3 grid gap-x-5 gap-y-2 ${kompakt ? '' : 'sm:grid-cols-2'}`}>
         {welten.map(({ welt, anteil }) => (
-          <li key={welt.key} className="grid grid-cols-[1.5rem_1fr_auto] items-center gap-2 text-sm">
-            <span aria-hidden className="text-base leading-none">{welt.emoji}</span>
+          <li key={welt.key} className="grid grid-cols-[1.75rem_1fr_auto] items-center gap-2 text-sm">
+            <Skizze name={welt.skizze} size={24} className="text-ink" />
             <span className="min-w-0">
               <span className="block truncate font-semibold">{welt.name}</span>
               <span className="mt-1 block h-1.5 rounded-full bg-surface-3" aria-hidden>

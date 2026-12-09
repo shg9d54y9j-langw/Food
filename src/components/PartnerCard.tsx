@@ -3,6 +3,7 @@ import { href } from '../lib/router'
 import type { PairResult } from '../lib/scoring'
 import { belastbarkeit } from '../lib/insight'
 import { charakter, TYP_INFO } from '../lib/sensorik'
+import { Skizze } from './Skizze'
 import { useAusgeblendet, useBewertungen, useMerkliste } from '../lib/store'
 import { useEngine } from '../lib/useEngine'
 import { EvidenzBadge, UeberraschungBadge } from './Badges'
@@ -49,7 +50,7 @@ export function PartnerCard({ r, rang, titel }: { r: PairResult; rang: number; t
             {r.ueberraschung && <UeberraschungBadge />}
             {typ !== 'offen' && (
               <span className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2.5 py-1 text-xs font-semibold text-ink-2" title={TYP_INFO[typ].text}>
-                <span aria-hidden>{TYP_INFO[typ].emoji}</span> {TYP_INFO[typ].titel}
+                <Skizze name={typ} size={16} /> {TYP_INFO[typ].titel}
               </span>
             )}
             {wenig && (

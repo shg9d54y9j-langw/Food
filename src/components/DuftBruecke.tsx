@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { FamilienProfil } from '../lib/scoring/families'
-import { FAMILIE_EMOJI, RAD_REIHENFOLGE, weltVon } from '../lib/sensorik'
+import { FAMILIE_SKIZZE, RAD_REIHENFOLGE, weltVon } from '../lib/sensorik'
+import { Skizze } from './Skizze'
 import type { Familie } from '../lib/types'
 
 const pct = (v: number) => `${Math.round(v * 100)} %`
@@ -42,7 +43,7 @@ export function DuftBruecke({ a, b }: { a: { name: string; profil: FamilienProfi
             >
               <Balken v={z.va} gem={z.gem} max={max} farbe={farbe} links />
               <span className="flex items-center justify-center gap-1.5 truncate text-center text-xs font-semibold text-ink-2">
-                <span aria-hidden className="text-sm">{FAMILIE_EMOJI[z.f]}</span>
+                <Skizze name={FAMILIE_SKIZZE[z.f]} size={18} className="shrink-0 text-ink" />
                 {z.f}
               </span>
               <Balken v={z.vb} gem={z.gem} max={max} farbe={farbe} />
@@ -53,7 +54,7 @@ export function DuftBruecke({ a, b }: { a: { name: string; profil: FamilienProfi
       <figcaption className="mt-3 min-h-10 text-xs text-ink-3" aria-live="polite">
         {info ? (
           <span className="text-ink-2">
-            <b>{FAMILIE_EMOJI[info.f]} {info.f}</b>: {a.name} {pct(info.va)} · {b.name} {pct(info.vb)} · gemeinsam {pct(info.gem)}
+            <b>{info.f}</b>: {a.name} {pct(info.va)} · {b.name} {pct(info.vb)} · gemeinsam {pct(info.gem)}
           </span>
         ) : (
           'Kräftig zur Mitte: gemeinsamer Anteil der Duftfamilie. Blass nach außen: nur in einer Zutat. Zeile antippen für Werte.'

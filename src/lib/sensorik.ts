@@ -8,8 +8,9 @@
  *
  * Farben: kategoriale Palette, Reihenfolge so gewählt, dass benachbarte Felder im Rad auch bei Farbsehschwäche
  * unterscheidbar sind (geprüft mit dem Palettenvalidator, hell und dunkel). Jede Duftwelt trägt zusätzlich
- * Emoji und Namen – Farbe ist nie das einzige Merkmal.
+ * eine Skizze und ihren Namen – Farbe ist nie das einzige Merkmal.
  */
+import type { SkizzeName } from '../components/Skizze'
 import type { PairResult } from './scoring'
 import type { FamilienProfil } from './scoring/families'
 import { FAMILIEN, type Familie } from './types'
@@ -17,35 +18,35 @@ import { FAMILIEN, type Familie } from './types'
 export interface Duftwelt {
   key: string
   name: string
-  emoji: string
+  skizze: SkizzeName
   familien: Familie[]
   farbe: string
 }
 
 export const DUFTWELTEN: Duftwelt[] = [
-  { key: 'frucht', name: 'Frucht', emoji: '🍑', familien: ['fruchtig', 'zitrus'], farbe: 'var(--dw-frucht)' },
-  { key: 'gruen', name: 'Grün & Kräuter', emoji: '🌿', familien: ['grün', 'kräuterig'], farbe: 'var(--dw-gruen)' },
-  { key: 'wuerze', name: 'Würze & Holz', emoji: '🌶️', familien: ['würzig', 'holzig/harzig'], farbe: 'var(--dw-wuerze)' },
-  { key: 'herzhaft', name: 'Herzhaft & Erde', emoji: '🍄', familien: ['fleischig/herzhaft', 'schwefelig/lauchig', 'erdig/pilzig'], farbe: 'var(--dw-herzhaft)' },
-  { key: 'bluete', name: 'Blüte', emoji: '🌸', familien: ['blumig'], farbe: 'var(--dw-bluete)' },
-  { key: 'suess', name: 'Süß & Röstig', emoji: '🍯', familien: ['süß/karamellig', 'nussig/geröstet'], farbe: 'var(--dw-suess)' },
-  { key: 'milch', name: 'Milch & Fett', emoji: '🧈', familien: ['fettig/milchig'], farbe: 'var(--dw-milch)' },
+  { key: 'frucht', name: 'Frucht', skizze: 'birne', familien: ['fruchtig', 'zitrus'], farbe: 'var(--dw-frucht)' },
+  { key: 'gruen', name: 'Grün & Kräuter', skizze: 'blatt', familien: ['grün', 'kräuterig'], farbe: 'var(--dw-gruen)' },
+  { key: 'wuerze', name: 'Würze & Holz', skizze: 'chili', familien: ['würzig', 'holzig/harzig'], farbe: 'var(--dw-wuerze)' },
+  { key: 'herzhaft', name: 'Herzhaft & Erde', skizze: 'pilz', familien: ['fleischig/herzhaft', 'schwefelig/lauchig', 'erdig/pilzig'], farbe: 'var(--dw-herzhaft)' },
+  { key: 'bluete', name: 'Blüte', skizze: 'bluete', familien: ['blumig'], farbe: 'var(--dw-bluete)' },
+  { key: 'suess', name: 'Süß & Röstig', skizze: 'honig', familien: ['süß/karamellig', 'nussig/geröstet'], farbe: 'var(--dw-suess)' },
+  { key: 'milch', name: 'Milch & Fett', skizze: 'butter', familien: ['fettig/milchig'], farbe: 'var(--dw-milch)' },
 ]
 
-export const FAMILIE_EMOJI: Record<Familie, string> = {
-  fruchtig: '🍓',
-  zitrus: '🍋',
-  blumig: '🌸',
-  grün: '🌱',
-  kräuterig: '🌿',
-  würzig: '🌶️',
-  'süß/karamellig': '🍯',
-  'nussig/geröstet': '🌰',
-  'fettig/milchig': '🧈',
-  'erdig/pilzig': '🍄',
-  'schwefelig/lauchig': '🧅',
-  'fleischig/herzhaft': '🥩',
-  'holzig/harzig': '🌲',
+export const FAMILIE_SKIZZE: Record<Familie, SkizzeName> = {
+  fruchtig: 'erdbeere',
+  zitrus: 'zitrone',
+  blumig: 'bluete',
+  grün: 'spross',
+  kräuterig: 'blatt',
+  würzig: 'chili',
+  'süß/karamellig': 'honig',
+  'nussig/geröstet': 'nuss',
+  'fettig/milchig': 'butter',
+  'erdig/pilzig': 'pilz',
+  'schwefelig/lauchig': 'zwiebel',
+  'fleischig/herzhaft': 'fleisch',
+  'holzig/harzig': 'zapfen',
 }
 
 /** Reihenfolge der Familien im Rad: nach Duftwelten gruppiert */
@@ -65,25 +66,25 @@ export const topFamilien = (p: FamilienProfil, n = 3): Familie[] =>
     .sort((x, y) => p[y] - p[x])
     .slice(0, n)
 
-const KATEGORIE_EMOJI: Record<string, string> = {
-  Beeren: '🫐',
-  Fisch: '🐟',
-  Fleisch: '🥩',
-  Gemüse: '🥕',
-  Getreide: '🌾',
-  Getränke: '☕',
-  Gewürze: '🌶️',
-  Hülsenfrüchte: '🫘',
-  Kräuter: '🌿',
-  Käse: '🧀',
-  Meeresfrüchte: '🦐',
-  Milchprodukte: '🥛',
-  'Nüsse & Samen': '🥜',
-  Obst: '🍎',
-  Pilze: '🍄',
-  Zitrus: '🍋',
+const KATEGORIE_SKIZZE: Record<string, SkizzeName> = {
+  Beeren: 'beeren',
+  Fisch: 'fisch',
+  Fleisch: 'fleisch',
+  Gemüse: 'karotte',
+  Getreide: 'aehre',
+  Getränke: 'tasse',
+  Gewürze: 'chili',
+  Hülsenfrüchte: 'bohne',
+  Kräuter: 'blatt',
+  Käse: 'kaese',
+  Meeresfrüchte: 'muschel',
+  Milchprodukte: 'flasche',
+  'Nüsse & Samen': 'nuss',
+  Obst: 'apfel',
+  Pilze: 'pilz',
+  Zitrus: 'zitrone',
 }
-export const kategorieEmoji = (k: string) => KATEGORIE_EMOJI[k] ?? '🍽️'
+export const kategorieSkizze = (k: string): SkizzeName => KATEGORIE_SKIZZE[k] ?? 'teller'
 
 // ---------------------------------------------------------------------------------------------
 // Harmonie oder Kontrast?
@@ -116,9 +117,9 @@ export function charakter(r: PairResult): Charakter {
   return { typ, harmonie, kontrast, gegensaetze: pos.filter((b) => b.delta >= 0.02).map((b) => b.text) }
 }
 
-export const TYP_INFO: Record<PaarTyp, { emoji: string; titel: string; text: string }> = {
-  harmonie: { emoji: '🤝', titel: 'Harmonie-Paar', text: 'Ähnliche Düfte verstärken sich gegenseitig.' },
-  kontrast: { emoji: '⚡', titel: 'Kontrast-Paar', text: 'Gegensätze gleichen sich im Mund aus.' },
-  beides: { emoji: '✨', titel: 'Harmonie & Kontrast', text: 'Ähnliche Düfte und dazu ausgleichende Gegensätze.' },
-  offen: { emoji: '🧪', titel: 'Eigenständig', text: 'Weder deutlich ähnlich noch deutlich gegensätzlich – zum Ausprobieren.' },
+export const TYP_INFO: Record<PaarTyp, { titel: string; text: string }> = {
+  harmonie: { titel: 'Harmonie-Paar', text: 'Ähnliche Düfte verstärken sich gegenseitig.' },
+  kontrast: { titel: 'Kontrast-Paar', text: 'Gegensätze gleichen sich im Mund aus.' },
+  beides: { titel: 'Harmonie & Kontrast', text: 'Ähnliche Düfte und dazu ausgleichende Gegensätze.' },
+  offen: { titel: 'Eigenständig', text: 'Weder deutlich ähnlich noch deutlich gegensätzlich – zum Ausprobieren.' },
 }

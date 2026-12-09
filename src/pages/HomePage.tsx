@@ -8,13 +8,10 @@ import { useIntro, useZuletzt } from '../lib/store'
 import { ScoreRing } from '../components/ScoreRing'
 import { EvidenzBadge, UeberraschungBadge } from '../components/Badges'
 import { useEngine } from '../lib/useEngine'
+import { Skizze } from '../components/Skizze'
+import { kategorieSkizze } from '../lib/sensorik'
 
 const BEISPIELE = ['tomate', 'erdbeere', 'kaffee', 'kakao', 'lachs', 'parmesan', 'apfel', 'ingwer']
-const KATEGORIE_EMOJI: Record<string, string> = {
-  Gemüse: '🥕', Obst: '🍑', Beeren: '🍓', Zitrus: '🍋', Kräuter: '🌿', Gewürze: '🌶️', Käse: '🧀', Milchprodukte: '🥛',
-  Fisch: '🐟', Meeresfrüchte: '🦐', Fleisch: '🍗', Getreide: '🌾', 'Nüsse & Samen': '🌰', Hülsenfrüchte: '🫘', Pilze: '🍄',
-  Getränke: '☕', Sonstiges: '🫙',
-}
 
 export function HomePage() {
   const engine = useEngine()
@@ -118,7 +115,7 @@ export function HomePage() {
           {kategorien.map(([k, slugs]) => (
             <details key={k} className="group rounded-3xl border border-line bg-surface">
               <summary className="flex cursor-pointer list-none items-center gap-3 rounded-3xl px-5 py-4 font-semibold [&::-webkit-details-marker]:hidden">
-                <span aria-hidden className="text-xl">{KATEGORIE_EMOJI[k] ?? '•'}</span>
+                <Skizze name={kategorieSkizze(k)} size={32} className="shrink-0 text-ink" />
                 <span className="flex-1">{k}</span>
                 <span className="text-sm font-normal text-ink-3">{slugs.length}</span>
                 <span aria-hidden className="text-ink-3 transition group-open:rotate-90">›</span>
