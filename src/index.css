@@ -1,0 +1,151 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* Farbwerte als Rollen; Kontraste für Text ≥ 4,5:1 (WCAG AA) auf bg und surface geprüft */
+:root {
+  color-scheme: light;
+  --bg: #fffaf4;
+  --surface: #ffffff;
+  --surface-2: #fbf1e6;
+  --surface-3: #f5e6d6;
+  --line: #ecdccb;
+  --ink: #2b211b;
+  --ink-2: #5f5047;
+  --ink-3: #7a685c;
+  --accent: #b83d0f;
+  --accent-ink: #ffffff;
+  --accent-soft: #fde7d8;
+  --ring-track: #f1e3d4;
+  --series-a: #d9531e;
+  --series-b: #257de0;
+  --ok: #2f6f45;
+  --ok-soft: #e2f2e6;
+  --mol: #5b45c7;
+  --mol-soft: #ece8fb;
+  --hyp: #8a5a00;
+  --hyp-soft: #fbefd5;
+  /* Duftwelten (kategorial, Reihenfolge im Rad geprüft: hell und dunkel, inkl. Farbsehschwäche) */
+  --dw-frucht: #f47230;
+  --dw-gruen: #00b894;
+  --dw-wuerze: #ec4647;
+  --dw-herzhaft: #6a4ce2;
+  --dw-bluete: #ee7fac;
+  --dw-suess: #f2a600;
+  --dw-milch: #257de0;
+  --shadow: 0 1px 2px rgb(60 30 10 / 0.05), 0 8px 24px -12px rgb(60 30 10 / 0.18);
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #1a1613;
+  --surface: #231e1a;
+  --surface-2: #2c2520;
+  --surface-3: #372e27;
+  --line: #3e342c;
+  --ink: #f6eee7;
+  --ink-2: #cdbdb0;
+  --ink-3: #ad9b8d;
+  --accent: #f28a5b;
+  --accent-ink: #1a1613;
+  --accent-soft: #4a2a1c;
+  --ring-track: #3a302a;
+  --series-a: #e76624;
+  --series-b: #338ced;
+  --ok: #7fd09a;
+  --ok-soft: #1f3a29;
+  --mol: #b3a5f5;
+  --mol-soft: #2f2852;
+  --hyp: #f0c26a;
+  --hyp-soft: #3e3017;
+  /* Duftwelten (kategorial, Reihenfolge im Rad geprüft: hell und dunkel, inkl. Farbsehschwäche) */
+  --dw-frucht: #e76624;
+  --dw-gruen: #00a888;
+  --dw-wuerze: #eb6263;
+  --dw-herzhaft: #9887ef;
+  --dw-bluete: #e24d8b;
+  --dw-suess: #d28e05;
+  --dw-milch: #338ced;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 30px -14px rgb(0 0 0 / 0.6);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-series-a: var(--series-a);
+  --color-series-b: var(--series-b);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-mol: var(--mol);
+  --color-mol-soft: var(--mol-soft);
+  --color-hyp: var(--hyp);
+  --color-hyp-soft: var(--hyp-soft);
+  --shadow-soft: var(--shadow);
+  /* Schreibmaschinen-Anmutung, aber gut lesbar: iA Writer Quattro (Duospace) für Text, IBM Plex Mono für Überschriften und Zahlen (beide SIL OFL) */
+  --font-sans: 'iA Writer Quattro', 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-display: 'IBM Plex Mono', 'iA Writer Quattro', ui-monospace, Menlo, monospace;
+}
+
+html {
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  font-family: var(--font-sans);
+  min-height: 100dvh;
+  font-size: 15px;
+  line-height: 1.6;
+}
+/* bewusst ohne Layer: übersteuert die Laufweite der Utility-Klassen für alle Überschriften */
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+h1 {
+  letter-spacing: -0.035em;
+}
+.tabular-nums {
+  font-family: var(--font-display);
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+.fade-in {
+  animation: fade-in 0.35s ease-out both;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
