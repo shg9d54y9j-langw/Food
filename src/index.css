@@ -25,6 +25,14 @@
   --mol-soft: #ece8fb;
   --hyp: #8a5a00;
   --hyp-soft: #fbefd5;
+  /* Duftwelten (kategorial, Reihenfolge im Rad geprüft: hell und dunkel, inkl. Farbsehschwäche) */
+  --dw-frucht: #f47230;
+  --dw-gruen: #00b894;
+  --dw-wuerze: #ec4647;
+  --dw-herzhaft: #6a4ce2;
+  --dw-bluete: #ee7fac;
+  --dw-suess: #f2a600;
+  --dw-milch: #257de0;
   --shadow: 0 1px 2px rgb(60 30 10 / 0.05), 0 8px 24px -12px rgb(60 30 10 / 0.18);
 }
 [data-theme='dark'] {
@@ -49,6 +57,14 @@
   --mol-soft: #2f2852;
   --hyp: #f0c26a;
   --hyp-soft: #3e3017;
+  /* Duftwelten (kategorial, Reihenfolge im Rad geprüft: hell und dunkel, inkl. Farbsehschwäche) */
+  --dw-frucht: #e76624;
+  --dw-gruen: #00a888;
+  --dw-wuerze: #eb6263;
+  --dw-herzhaft: #9887ef;
+  --dw-bluete: #e24d8b;
+  --dw-suess: #d28e05;
+  --dw-milch: #338ced;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 30px -14px rgb(0 0 0 / 0.6);
 }
 

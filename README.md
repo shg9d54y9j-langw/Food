@@ -91,6 +91,20 @@ und in den Kommentaren unter `src/lib/scoring/`.
 Die Tests (`npm test`) prüfen u. a., dass Klassiker hoch landen und dass der Kernbefund von Ahn et al. reproduziert wird
 (Aromaüberlappung prägt nordamerikanische, aber nicht ostasiatische Rezepte).
 
+### Darstellung nach Vorbildern der Sensorik
+
+- **Aromarad** (Zutatenseite): 13 Duftfamilien als Blütenblätter, gruppiert in sieben Duftwelten (Frucht, Grün & Kräuter,
+  Würze & Holz, Herzhaft & Erde, Blüte, Süß & Röstig, Milch & Fett) – angelehnt an das Aromarad der Weinsensorik
+  (Noble et al. 1987). Blattfläche ∝ Anteil.
+- **Pairing-Blume**: die acht besten Partner rund um die Zutat; näher an der Mitte = höherer Score, Ring = stärkste Duftwelt.
+- **Duft-Brücke** (Paarseite): Schmetterlingsdiagramm der Duftfamilien; kräftig zur Mitte = gemeinsamer Anteil.
+- **Venn-Diagramm**: geruchsaktive Stoffe nur in A, gemeinsam, nur in B.
+- **Harmonie oder Kontrast**: Paare werden – wie in Kulinarik und Getränkebegleitung üblich – als Harmonie-Paar (ähnliche
+  Düfte, Aroma-Teil ≥ 60), Kontrast-Paar (ausgleichende Regeln aus Geschmack/Textur ≥ 50 von 100) oder beides eingeordnet.
+  Auf der Zutatenseite gibt es dafür eigene Ansichten. Die Einordnung leitet sich nur aus den Teilscores ab.
+- Farben der Duftwelten: kategoriale Palette, deren Reihenfolge im Rad mit einem Palettenvalidator auf Unterscheidbarkeit
+  auch bei Farbsehschwäche geprüft wurde (hell und dunkel); jede Duftwelt trägt zusätzlich Emoji und Namen.
+
 ### Grenzen
 
 - Echte OAV (Konzentration ÷ Schwelle) sind nicht möglich: FlavorDB nennt keine Konzentrationen, FooDB ist hinter einer

@@ -3,7 +3,9 @@ import { EvidenzBadge, UeberraschungBadge } from '../components/Badges'
 import { Breakdown } from '../components/Breakdown'
 import { IconBack, IconHeart, IconInfo, IconPlus, IconShare, IconSparkle } from '../components/Icons'
 import { HypotheseInfo } from '../components/InfoBox'
-import { RadarChart } from '../components/RadarChart'
+import { AromaVenn } from '../components/AromaVenn'
+import { CharakterKarte } from '../components/CharakterKarte'
+import { DuftBruecke } from '../components/DuftBruecke'
 import { ScoreRing } from '../components/ScoreRing'
 import { SharedCompounds } from '../components/SharedCompounds'
 import { TasteCompare } from '../components/TasteCompare'
@@ -108,7 +110,10 @@ export function PairView({ a, b }: { a: string; b: string }) {
             </p>
           </div>
         </div>
-        <div className="mt-6 flex flex-wrap justify-center gap-2 sm:justify-start">
+        <div className="mt-6">
+          <CharakterKarte r={r} />
+        </div>
+        <div className="mt-5 flex flex-wrap justify-center gap-2 sm:justify-start">
           <button type="button" onClick={() => umschalten(a, b)} aria-pressed={gemerkt} className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold ${gemerkt ? 'bg-accent text-accent-ink' : 'bg-accent-soft text-accent'}`}>
             <IconHeart filled={gemerkt} width={18} height={18} /> {gemerkt ? 'Gemerkt' : 'Merken'}
           </button>
@@ -135,15 +140,22 @@ export function PairView({ a, b }: { a: string; b: string }) {
       </Abschnitt>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Abschnitt titel="Duftprofil im Vergleich">
+        <Abschnitt titel="Was die beiden verbindet" untertitel="Duftfamilien im Vergleich – die kräftige Mitte ist die gemeinsame Duft-Brücke.">
           {pa && pb ? (
-            <RadarChart a={{ name: ia.name, profil: pa }} b={{ name: ib.name, profil: pb }} />
+            <DuftBruecke a={{ name: ia.name, profil: pa }} b={{ name: ib.name, profil: pb }} />
           ) : (
             <Luecke>Für {!pa ? ia.name : ib.name} fehlen spezifische Aromadaten in FlavorDB.</Luecke>
           )}
         </Abschnitt>
-        <Abschnitt titel="Gemeinsame Aromastoffe" untertitel={r.aroma ? `${r.aroma.geteilt.length} geteilte geruchsaktive Stoffe laut FlavorDB` : undefined}>
-          {r.aroma ? <SharedCompounds geteilt={r.aroma.geteilt} literatur={[ia, ib].flatMap((i) => (i.aromastoffe_literatur ?? []).map((l) => ({ ...l, zutat: i.name })))} /> : <Luecke>Ohne Aromadaten beider Zutaten lässt sich keine Überlappung berechnen.</Luecke>}
+        <Abschnitt titel="Gemeinsame Aromastoffe" untertitel={r.aroma ? 'Geruchsaktive Stoffe laut FlavorDB – antippen für Geruch und Details.' : undefined}>
+          {r.aroma ? (
+            <div className="space-y-5">
+              <AromaVenn a={ia.name} b={ib.name} nA={engine.aromaAnzahl(a)} nB={engine.aromaAnzahl(b)} gemeinsam={r.aroma.geteilt.length} />
+              <SharedCompounds geteilt={r.aroma.geteilt} literatur={[ia, ib].flatMap((i) => (i.aromastoffe_literatur ?? []).map((l) => ({ ...l, zutat: i.name })))} />
+            </div>
+          ) : (
+            <Luecke>Ohne Aromadaten beider Zutaten lässt sich keine Überlappung berechnen.</Luecke>
+          )}
         </Abschnitt>
       </div>
 
@@ -163,12 +175,12 @@ export function PairView({ a, b }: { a: string; b: string }) {
         </Abschnitt>
       )}
 
-      <Abschnitt titel="Geschmack & Textur">
+      <Abschnitt titel="Wie sie zusammen schmecken" untertitel="Grundgeschmack und Mundgefühl beider Zutaten nebeneinander.">
         <TasteCompare a={ia} b={ib} />
       </Abschnitt>
 
       <Abschnitt
-        titel="In welchen Küchen?"
+        titel="Wo man sie zusammen isst"
         untertitel={
           r.kulinarisch
             ? `${zahl(r.kulinarisch.gemeinsam)} gemeinsame Rezepte – bei zufälliger Kombination wären ${zahl(Math.round(r.kulinarisch.erwartet))} zu erwarten.`

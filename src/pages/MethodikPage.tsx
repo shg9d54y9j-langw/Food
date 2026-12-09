@@ -1,3 +1,4 @@
+import { HARMONIE_AB, KONTRAST_AB } from '../lib/sensorik'
 import { HypotheseInfo } from '../components/InfoBox'
 import { GEWICHTE, LABEL_SCHWELLEN } from '../lib/scoring'
 import { TEIL_ERKLAERUNG, TEIL_NAME, zahl } from '../lib/format'
@@ -48,6 +49,27 @@ export function MethodikPage() {
       </section>
 
       <HypotheseInfo schliessbar={false} />
+
+      <section className="space-y-3">
+        <h2 className="text-2xl font-bold">Harmonie, Kontrast und die Grafiken</h2>
+        <p className="text-ink-2">
+          In der Kulinarik werden Paare entweder über <b className="text-ink">Ähnlichkeit</b> gebildet (gemeinsame Düfte verstärken sich) oder über{' '}
+          <b className="text-ink">Gegensätze</b>, die sich ausgleichen – etwa Säure gegen Fett oder Süße gegen Bitterkeit. Die Einordnung leitet sich nur aus den
+          Teilscores ab und ist keine eigene Messung:
+        </p>
+        <dl className="space-y-2 text-sm">
+          <div><dt className="inline font-semibold">🤝 Harmonie-Paar: </dt><dd className="inline text-ink-2">Aroma-Teil mindestens {Math.round(HARMONIE_AB * 100)}.</dd></div>
+          <div><dt className="inline font-semibold">⚡ Kontrast-Paar: </dt><dd className="inline text-ink-2">ausgleichende Regeln aus Geschmack und Textur (ohne Umami-Verstärkung, die Ähnlichkeit beschreibt) erreichen mindestens {Math.round(KONTRAST_AB * 100)} von 100.</dd></div>
+          <div><dt className="inline font-semibold">✨ Harmonie & Kontrast: </dt><dd className="inline text-ink-2">beides. Sonst: 🧪 eigenständig.</dd></div>
+        </dl>
+        <p className="text-sm text-ink-2">
+          <b className="text-ink">Aromarad:</b> die 13 Duftfamilien als Blütenblätter, gruppiert in sieben Duftwelten – angelehnt an das Aromarad der Weinsensorik
+          (Noble et al. 1987). Die Fläche eines Blatts entspricht seinem Anteil. <b className="text-ink">Duft-Brücke:</b> Duftfamilien beider Zutaten gegenübergestellt;
+          kräftig zur Mitte der gemeinsame Anteil. <b className="text-ink">Venn-Diagramm:</b> Zahl der geruchsaktiven Stoffe nur in A, gemeinsam, nur in B (Überlappung
+          nur zur Anschauung, nicht flächentreu). <b className="text-ink">Pairing-Blume:</b> die acht besten Partner, näher an der Mitte = höherer Score innerhalb der
+          gezeigten Spanne. Farben werden nie allein verwendet – jede Duftwelt trägt Emoji und Namen.
+        </p>
+      </section>
 
       <section className="space-y-3">
         <h2 className="text-2xl font-bold">Grenzen</h2>

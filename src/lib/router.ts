@@ -1,9 +1,12 @@
 /** Minimaler Hash-Router (funktioniert auf jedem statischen Hosting ohne Server-Konfiguration). */
 import { useEffect, useState } from 'react'
 
+export const MODI = ['beste', 'harmonie', 'kontrast', 'ueberraschend'] as const
+export type Modus = (typeof MODI)[number]
+
 export type Route =
   | { name: 'start' }
-  | { name: 'zutat'; slug: string; modus: 'beste' | 'ueberraschend' }
+  | { name: 'zutat'; slug: string; modus: Modus }
   | { name: 'paar'; a: string; b: string }
   /** 0–5 Zutaten: 2 = Paar-Detail, ab 3 = Kombination */
   | { name: 'vergleich'; z: string[] }
@@ -19,7 +22,7 @@ export function parse(hash: string): Route {
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent)
   switch (parts[0]) {
     case 'zutat':
-      return parts[1] ? { name: 'zutat', slug: parts[1], modus: parts[2] === 'ueberraschend' ? 'ueberraschend' : 'beste' } : { name: 'start' }
+      return parts[1] ? { name: 'zutat', slug: parts[1], modus: (MODI as readonly string[]).includes(parts[2]) ? (parts[2] as Modus) : 'beste' } : { name: 'start' }
     case 'paar':
       return parts[1] && parts[2] ? { name: 'paar', a: parts[1], b: parts[2] } : { name: 'vergleich', z: [] }
     case 'vergleich':
@@ -40,7 +43,7 @@ export function href(r: Route): string {
     case 'start':
       return '#/'
     case 'zutat':
-      return `#/zutat/${r.slug}${r.modus === 'ueberraschend' ? '/ueberraschend' : ''}`
+      return `#/zutat/${r.slug}${r.modus !== 'beste' ? '/' + r.modus : ''}`
     case 'paar':
       return `#/paar/${r.a}/${r.b}`
     case 'vergleich':

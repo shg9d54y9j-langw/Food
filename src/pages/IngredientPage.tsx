@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react'
 import { IconBack } from '../components/Icons'
+import { AromaRad } from '../components/AromaRad'
 import { HypotheseInfo } from '../components/InfoBox'
+import { PairingBlume } from '../components/PairingBlume'
 import { PartnerCard } from '../components/PartnerCard'
 import { SearchBox } from '../components/SearchBox'
 import { REGION_NAME } from '../lib/format'
-import { href, navigate } from '../lib/router'
+import { href, MODI, navigate, type Modus } from '../lib/router'
+import { charakter, FAMILIE_EMOJI, HARMONIE_AB, KONTRAST_AB, kategorieEmoji } from '../lib/sensorik'
 import type { EvidenzLabel } from '../lib/scoring'
 import { useAusgeblendet, useZuletzt } from '../lib/store'
 import { useEngine } from '../lib/useEngine'
@@ -12,7 +15,11 @@ import { FAMILIEN, type Familie } from '../lib/types'
 
 const SCHRITT = 12
 
-export function IngredientPage({ slug, modus }: { slug: string; modus: 'beste' | 'ueberraschend' }) {
+const MODUS_NAME: Record<Modus, string> = { beste: 'Beste', harmonie: '🤝 Harmonisch', kontrast: '⚡ Kontrast', ueberraschend: '✦ Überraschend' }
+/** Ab diesem Score kommt ein Partner für Harmonie/Kontrast in Frage – darunter überwiegen Schwächen */
+const MIN_SCORE_TYP = 50
+
+export function IngredientPage({ slug, modus }: { slug: string; modus: Modus }) {
   const engine = useEngine()
   const { merken } = useZuletzt()
   const versteckt = useAusgeblendet()
@@ -24,8 +31,22 @@ export function IngredientPage({ slug, modus }: { slug: string; modus: 'beste' |
   const [duft, setDuft] = useState<Familie | null>(null)
   const [anzahl, setAnzahl] = useState(SCHRITT)
   const ueber = modus === 'ueberraschend'
+  const profil = engine.profile.get(slug)
 
-  const alle = useMemo(() => (z ? engine.partners(slug, { ueberraschung: ueber, region: region || undefined }) : []), [engine, slug, ueber, region, z])
+  const beste = useMemo(() => (z ? engine.partners(slug, { region: region || undefined }) : []), [engine, slug, region, z])
+  const alle = useMemo(() => {
+    if (!z) return []
+    if (ueber) return engine.partners(slug, { ueberraschung: true, region: region || undefined })
+    if (modus === 'harmonie')
+      return beste.filter((r) => r.score >= MIN_SCORE_TYP && (r.aroma?.wert ?? 0) >= HARMONIE_AB).sort((x, y) => (y.aroma?.wert ?? 0) - (x.aroma?.wert ?? 0) || y.score - x.score)
+    if (modus === 'kontrast')
+      return beste
+        .map((r) => ({ r, k: charakter(r).kontrast }))
+        .filter((x) => x.r.score >= MIN_SCORE_TYP && x.k >= KONTRAST_AB)
+        .sort((x, y) => y.k - x.k || y.r.score - x.r.score)
+        .map((x) => x.r)
+    return beste
+  }, [engine, slug, ueber, modus, region, z, beste])
   // Duftnote: die Familie gehört zu den drei stärksten im Profil des Partners
   const top3 = (s: string) => {
     const p = engine.profile.get(s)
@@ -55,7 +76,7 @@ export function IngredientPage({ slug, modus }: { slug: string; modus: 'beste' |
       </div>
 
       <header>
-        <p className="text-sm font-semibold text-ink-3">{z.kategorie}</p>
+        <p className="text-sm font-semibold text-ink-3"><span aria-hidden>{kategorieEmoji(z.kategorie)} </span>{z.kategorie}</p>
         <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Was passt zu {z.name}?</h1>
         {z.synonyme.length > 0 && <p className="mt-1 text-sm text-ink-2">Auch: {z.synonyme.join(', ')}</p>}
         {(!z.aroma_verfuegbar || !hatRezepte) && (
@@ -66,16 +87,35 @@ export function IngredientPage({ slug, modus }: { slug: string; modus: 'beste' |
         )}
       </header>
 
+      {(profil || beste.length > 0) && (
+        <section className="grid gap-6 rounded-[2rem] border border-line bg-surface p-5 shadow-soft sm:p-7 md:grid-cols-2" aria-label="Überblick">
+          {profil && (
+            <div>
+              <h2 className="text-lg font-bold">Wonach {z.name} duftet</h2>
+              <p className="mb-4 text-sm text-ink-2">Aromarad: ein Blatt je Duftfamilie, gruppiert nach Duftwelten.</p>
+              <AromaRad name={z.name} profil={profil} kompakt />
+            </div>
+          )}
+          {beste.length > 0 && (
+            <div>
+              <h2 className="text-lg font-bold">Die besten Partner auf einen Blick</h2>
+              <p className="mb-4 text-sm text-ink-2">Antippen für Details zum Paar.</p>
+              <PairingBlume zentrum={slug} partner={beste.filter((r) => !versteckt.liste.includes(r.b))} />
+            </div>
+          )}
+        </section>
+      )}
+
       <div className="sticky top-16 z-10 -mx-4 space-y-3 bg-bg/90 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6">
-        <nav aria-label="Ansicht" className="grid grid-cols-2 rounded-full bg-surface-2 p-1 sm:inline-grid">
-          {(['beste', 'ueberraschend'] as const).map((m) => (
+        <nav aria-label="Ansicht" className="grid grid-cols-2 gap-1 rounded-3xl bg-surface-2 p-1 sm:inline-grid sm:grid-cols-4 sm:rounded-full">
+          {MODI.map((m) => (
             <a
               key={m}
               aria-current={modus === m ? 'page' : undefined}
               href={href({ name: 'zutat', slug, modus: m })}
-              className={`rounded-full px-5 py-2.5 text-center text-sm font-semibold transition ${modus === m ? 'bg-surface text-ink shadow-soft' : 'text-ink-2'}`}
+              className={`rounded-full px-4 py-2 text-center text-sm font-semibold whitespace-nowrap transition ${modus === m ? 'bg-surface text-ink shadow-soft' : 'text-ink-2'}`}
             >
-              {m === 'beste' ? 'Beste Partner' : '✦ Überraschend'}
+              {MODUS_NAME[m]}
             </a>
           ))}
         </nav>
@@ -93,7 +133,7 @@ export function IngredientPage({ slug, modus }: { slug: string; modus: 'beste' |
           <div className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Nach Duftnote filtern">
             <span className="shrink-0 text-xs font-semibold text-ink-3">Duftnote</span>
             {FAMILIEN.map((f) => (
-              <Chip key={f} an={duft === f} onClick={() => { setDuft(duft === f ? null : f); setAnzahl(SCHRITT) }}>{f}</Chip>
+              <Chip key={f} an={duft === f} onClick={() => { setDuft(duft === f ? null : f); setAnzahl(SCHRITT) }}><span aria-hidden>{FAMILIE_EMOJI[f]} </span>{f}</Chip>
             ))}
           </div>
         )}
@@ -103,7 +143,11 @@ export function IngredientPage({ slug, modus }: { slug: string; modus: 'beste' |
         <p className="text-sm text-ink-2" aria-live="polite">
           {ueber
             ? `${gefiltert.length} überraschende Partner: viele gemeinsame Aromastoffe, aber selten zusammen in Rezepten.`
-            : `${gefiltert.length} Partner, sortiert nach Score.`}
+            : modus === 'harmonie'
+              ? `${gefiltert.length} harmonische Partner: ähnliche Düfte, die sich verstärken (Score ab ${MIN_SCORE_TYP}).`
+              : modus === 'kontrast'
+                ? `${gefiltert.length} Kontrast-Partner: Gegensätze in Geschmack oder Textur, die sich ausgleichen (Score ab ${MIN_SCORE_TYP}).`
+                : `${gefiltert.length} Partner, sortiert nach Score.`}
           {versteckt.liste.length > 0 && (
             <>
               {' '}
@@ -136,7 +180,9 @@ export function IngredientPage({ slug, modus }: { slug: string; modus: 'beste' |
         <div className="rounded-3xl border border-dashed border-line p-8 text-center text-ink-2">
           {ueber && !hatRezepte
             ? 'Der Überraschungs-Modus braucht Rezeptdaten, um „selten kombiniert“ zu erkennen – für diese Zutat fehlen sie.'
-            : 'Keine Partner für diese Auswahl. Filter lockern?'}
+            : modus === 'harmonie' && !z.aroma_verfuegbar
+              ? 'Harmonie-Partner brauchen Aromadaten – für diese Zutat fehlen sie. Probier „Kontrast“.'
+              : 'Keine Partner für diese Auswahl. Filter lockern?'}
         </div>
       ) : (
         <ol className="space-y-3">

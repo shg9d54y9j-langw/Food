@@ -187,6 +187,11 @@ export class PairingEngine {
     return { rang: list.findIndex((r) => r.b === partner) + 1, von: list.length }
   }
 
+  /** Anzahl geruchsaktiver Aromastoffe, die in die Überlappung eingehen */
+  aromaAnzahl(slug: string): number {
+    return this.aromaModel.sets.get(slug)?.size ?? 0
+  }
+
   /** Anzahl gemeinsamer Rezepte (für Anzeige), unabhängig von Score-Berechnung. */
   gemeinsameRezepte(a: string, b: string): number {
     return this.data.recipes.paar[pairKey(a, b)] ?? 0
