@@ -132,6 +132,7 @@ Die Tests (`npm test`) prüfen u. a., dass Klassiker hoch landen und dass der Ke
 | Ahn Y.-Y. et al. (2011) *Flavor network and the principles of food pairing.* Sci. Rep. 1:196, doi:10.1038/srep00196 | CC BY-NC-SA 3.0 (Artikel; Seite nicht direkt prüfbar, siehe `docs/DATENQUELLEN.md`) | Rezepte, Methodik |
 | USDA FoodData Central, SR Legacy (2018) | CC0 1.0 | Zucker, Natrium, Fett, Koffein |
 | PubChem (NCBI) | überwiegend gemeinfrei, Quelle je Wert | Geruchsschwellen (optional) |
+| FooDB (foodb.ca, The Metabolomics Innovation Centre), nur wenn von Hand geladen | frei für nichtkommerzielle Nutzung, Quellenangabe Pflicht | Ergänzung von Aromastoffen je Lebensmittel (optional) |
 
 **Die Daten in `public/data/` sind abgeleitete Werke und stehen unter CC BY-NC-SA 3.0 – nur nichtkommerzielle Nutzung,
 Namensnennung, Weitergabe unter gleichen Bedingungen.** Nicht genutzte Quellen und Gründe: `docs/DATENQUELLEN.md`.
@@ -155,5 +156,20 @@ Namensnennung, Weitergabe unter gleichen Bedingungen.** Nicht genutzte Quellen u
    PubChem-CID, Quelle, DOI und ein **wörtliches Zitat** aus dem Abstract. Der Stoff muss in irgendeinem FlavorDB-Eintrag
    vorkommen, sonst fehlen die Deskriptoren. Kandidaten liefert `python3 pipeline/literatur_kandidaten.py <slug …>`
    (Europe PMC); das Skript übernimmt nichts automatisch – jede Zeile wird von Hand am Zitat geprüft.
-7. Neue englische Deskriptoren meldet `pipeline/raw/unuebersetzte_deskriptoren.txt` → in `deskriptoren_de.csv` übersetzen
+7. **Mit FooDB ergänzen**, wenn FlavorDB zu wenige spezifische Aromastoffe liefert (die Zutat steht dann in
+   `meta.json` unter `ausgeschlossen`). Ablauf:
+   - FooDB sperrt automatisierte Abrufe, deshalb wird das Archiv nicht von der Pipeline geladen. Lade auf
+     https://foodb.ca/downloads im Browser das Archiv „FooDB CSV“ (`foodb_2020_04_07_csv.tar.gz`) herunter.
+   - Lege es entpackt oder als `.tar.gz` nach `pipeline/raw/foodb/`. Der Ordner ist gitignored.
+   - `python3 pipeline/import_foodb.py --vorschlaege` schlägt Zuordnungen für ausgeschlossene Zutaten vor.
+     `python3 pipeline/import_foodb.py --suche "<Name>"` findet einzelne FooDB-Lebensmittel.
+   - Geprüfte Zeilen in `pipeline/mapping/foodb.csv` eintragen: `slug,foodb`, wobei `foodb` die FooDB-ID wie
+     `FOOD00123` oder der exakte Name ist.
+   - `python3 pipeline/import_foodb.py && python3 pipeline/build.py` ausführen.
+
+   Übernommen werden nur gemessene oder aus Datenbanken belegte Verbindungen. Vorhergesagte werden verworfen. Jede
+   Verbindung muss sich einem FlavorDB-Molekül zuordnen lassen, sonst fehlt die Geruchsbeschreibung. Die Zuordnung
+   läuft über die FooDB-ID, die CAS-Nummer und die InChI-Konnektivität. Danach gilt dieselbe Hürde wie für FlavorDB:
+   Das unspezifische Basisset zählt nicht. Die App nennt FooDB als Quelle.
+8. Neue englische Deskriptoren meldet `pipeline/raw/unuebersetzte_deskriptoren.txt` → in `deskriptoren_de.csv` übersetzen
    (`—` blendet nicht aussagekräftige Wörter aus).

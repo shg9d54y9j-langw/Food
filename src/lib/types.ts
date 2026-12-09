@@ -43,6 +43,10 @@ export interface Ingredient {
   trigeminal_molekuele: Partial<Record<TexturKey, string[]>>
   /** aus begutachteter Literatur ergänzte Aromastoffe (in FlavorDB für diese Zutat nicht geführt) */
   aromastoffe_literatur?: LiteraturBeleg[]
+  /** FooDB-Lebensmittel, aus dem Aromastoffe ergänzt wurden (null: keine FooDB-Zuordnung) */
+  foodb?: { id: string; name: string } | null
+  /** aus FooDB ergänzte Aromastoffe (in FlavorDB für diese Zutat nicht geführt) */
+  aromastoffe_foodb?: number[]
   fdc: { fdc_id: number; beschreibung: string; [k: string]: number | string } | null
 }
 

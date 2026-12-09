@@ -345,6 +345,13 @@ def main() -> int:
     basisset = {cid for cid, n in df.items() if n >= BASISSET_ANTEIL * len(entities)}
     alle_molekuele = {int(m["pubchem_id"]): m for e in entities.values() for m in e.get("molecules", [])}
     literatur = load_literatur()
+    # FooDB-Auszug aus import_foodb.py (optional; Archiv muss von Hand geladen werden)
+    foodb_pfad = RAW / "foodb_extrakt.json"
+    foodb = json.loads(foodb_pfad.read_text(encoding="utf-8")) if foodb_pfad.exists() else {"zutaten": {}, "molekuele": {}}
+    foodb_zuordnung = {r["slug"] for r in csv.DictReader((PIPE / "mapping" / "foodb.csv").open(encoding="utf-8"))} if (PIPE / "mapping" / "foodb.csv").exists() else set()
+    foodb["zutaten"] = {k: v for k, v in foodb["zutaten"].items() if k in foodb_zuordnung}  # nur aktuelle Zuordnungen
+    for cid, m in foodb["molekuele"].items():
+        alle_molekuele.setdefault(kanon.get(int(cid), int(cid)), m)
     titel_path = CACHE / "pubchem_titel.json"  # aus fetch_pubchem_namen.py (optional)
     pubchem_titel = json.loads(titel_path.read_text(encoding="utf-8")) if titel_path.exists() else {}
 
@@ -359,7 +366,9 @@ def main() -> int:
             if x["cid"] not in alle_molekuele:
                 print(f"! Literatur-Stoff CID {x['cid']} ({r['slug']}) in keinem FlavorDB-Eintrag – Deskriptoren fehlen, übersprungen")
         lit = [x for x in lit if x["cid"] in alle_molekuele]
-        for m in list(ent.get("molecules", [])) + [alle_molekuele[x["cid"]] for x in lit]:
+        fdb = foodb["zutaten"].get(r["slug"])
+        fdb_cids = sorted({kanon.get(int(c), int(c)) for c in (fdb["cids"] if fdb else {})} - eigene - {x["cid"] for x in lit})
+        for m in list(ent.get("molecules", [])) + [alle_molekuele[x["cid"]] for x in lit] + [alle_molekuele[c] for c in fdb_cids]:
             cid = int(m["pubchem_id"])
             if cid in basisset:
                 continue
@@ -399,7 +408,7 @@ def main() -> int:
         n_rezepte = recipes["zutat"].get(r["slug"], 0)
         aroma_ok = len(set(mol_ids)) >= MIN_SPEZIFISCH
         if not aroma_ok and n_rezepte < MIN_REZEPTE_OHNE_AROMA:
-            ausgeschlossen.append({"slug": r["slug"], "name": r["name_de"], "grund": (f"nur {len(set(mol_ids))} spezifische Aromastoffe in FlavorDB" if ent else "kein FlavorDB-Eintrag") + f" und {n_rezepte} Rezepte"})
+            ausgeschlossen.append({"slug": r["slug"], "name": r["name_de"], "grund": (f"nur {len(set(mol_ids))} spezifische Aromastoffe in FlavorDB" + (" und FooDB" if fdb else "") if ent or fdb else "kein FlavorDB-Eintrag") + f" und {n_rezepte} Rezepte"})
             continue
         k = kur[r["slug"]]
         f = fdc.get(r["slug"])
@@ -435,6 +444,9 @@ def main() -> int:
             "trigeminal_molekuele": dict(trig),
             # aus der Literatur ergänzte Aromastoffe (nicht in FlavorDB für diese Zutat), je mit Beleg
             "aromastoffe_literatur": [x for x in lit if x["cid"] in set(mol_ids)] if aroma_ok else [],
+            # aus FooDB ergänzte Aromastoffe (nicht in FlavorDB für diese Zutat), siehe import_foodb.py
+            **({"foodb": {"id": fdb["food"]["public_id"], "name": fdb["food"]["name"]},
+                "aromastoffe_foodb": [c for c in fdb_cids if c in set(mol_ids)] if aroma_ok else []} if fdb else {}),
             "fdc": f,
             "kuratiert_roh": k,
         })
@@ -472,7 +484,9 @@ def main() -> int:
         ] + [
             {"name": f"Literatur: {x['stoff']} in {next(r['name_de'] for r in rows if r['slug'] == slug)}", "zitat": x["quelle"], "url": f"https://doi.org/{x['doi']}", "lizenz": "Zitat (Abstract)", "verwendung": "Ergänzung eines in FlavorDB fehlenden Aromastoffs"}
             for slug, xs in literatur.items() for x in xs
-        ] + [
+        ] + ([
+            {"name": "FooDB", "zitat": "FooDB, Version 1.0 (2020). The Metabolomics Innovation Centre. https://foodb.ca", "url": "https://foodb.ca", "lizenz": "frei für nichtkommerzielle Nutzung mit Quellenangabe", "verwendung": "Ergänzung von Aromastoffen je Lebensmittel (nur Stoffe mit FlavorDB-Geruchsbeschreibung)"},
+        ] if any(i.get("foodb") for i in ingredients) else []) + [
             {"name": "Kuratierte Sensorik", "zitat": "Eigene Einschätzung auf einer Skala 0–3 (sauer, bitter, umami, Textur, trigeminale Reize sowie süß/salzig/Fett, wo keine FDC-Daten genutzt werden).", "url": "", "lizenz": "CC BY-NC-SA 3.0", "verwendung": "als „kuratiert“ gekennzeichnet"},
         ],
     }

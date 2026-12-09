@@ -23,6 +23,8 @@ Hinweis: `vorrat.html` ist eine ältere, eigenständige App im selben Repo und g
 - `python3 pipeline/fetch_flavordb.py` – FlavorDB-Einträge laden (gedrosselt, gecacht)
 - `python3 pipeline/fetch_pubchem.py` – optional Geruchsschwellen (bricht bei Drosselung ab; nur Wasserwerte werden genutzt)
 - `python3 pipeline/fetch_pubchem_namen.py` – optional lesbare Stoffnamen (PubChem-Titel)
+- `python3 pipeline/import_foodb.py` – optional Aromastoffe aus FooDB ergänzen (Archiv von Hand nach `pipeline/raw/foodb/`
+  laden, FooDB sperrt Bots; `--vorschlaege`, `--suche`; Zuordnung in `pipeline/mapping/foodb.csv`)
 - `python3 pipeline/build.py` – `public/data/*.json` aus den Rohdaten erzeugen
 - `python3 pipeline/validate.py` – Daten auf Lücken/Unplausibles prüfen (`--streng`: Warnungen = Fehler)
 - `python3 -m unittest pipeline/test_pipeline.py` – Tests der Pipeline-Hilfsfunktionen

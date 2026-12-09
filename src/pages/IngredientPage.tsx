@@ -82,7 +82,7 @@ export function IngredientPage({ slug, modus }: { slug: string; modus: Modus }) 
         {z.synonyme.length > 0 && <p className="mt-1 text-sm text-ink-2">Auch: {z.synonyme.join(', ')}</p>}
         {(!z.aroma_verfuegbar || !hatRezepte) && (
           <p className="mt-3 rounded-2xl border border-dashed border-line px-4 py-2.5 text-sm text-ink-2">
-            Datenlücke: {!z.aroma_verfuegbar && (z.flavordb ? 'Für diese Zutat gibt es in FlavorDB zu wenige spezifische Aromastoffe' : 'Für diese Zutat gibt es keinen FlavorDB-Eintrag') + ' – der Aroma-Teil wird neutral angesetzt. '}
+            Datenlücke: {!z.aroma_verfuegbar && (z.flavordb || z.foodb ? `Für diese Zutat gibt es in ${z.foodb ? 'FlavorDB und FooDB' : 'FlavorDB'} zu wenige spezifische Aromastoffe` : 'Für diese Zutat gibt es keinen FlavorDB-Eintrag') + ' – der Aroma-Teil wird neutral angesetzt. '}
             {!hatRezepte && 'Sie kommt in den Rezeptdaten nicht vor – der Rezept-Teil wird neutral angesetzt.'}
           </p>
         )}

@@ -230,6 +230,9 @@ export function PairView({ a, b }: { a: string; b: string }) {
       <Abschnitt titel="Quellen">
         <ul className="space-y-1.5 text-sm text-ink-2">
           <li>Aromastoffe & Geruchsbeschreibungen: FlavorDB (Garg et al. 2018), CC BY-NC-SA 3.0 – {[ia, ib].map((i) => (i.flavordb ? `„${i.flavordb.name}“` : `kein Eintrag für ${i.name}`)).join(', ')}.</li>
+          {[ia, ib].filter((i) => i.foodb && (i.aromastoffe_foodb?.length ?? 0) > 0).map((i) => (
+            <li key={`foodb-${i.slug}`}>Ergänzt aus FooDB (foodb.ca, nichtkommerzielle Nutzung): {i.aromastoffe_foodb!.length} Aromastoffe für {i.name} aus „{i.foodb!.name}“ ({i.foodb!.id}).</li>
+          ))}
           {[ia, ib].flatMap((i) => (i.aromastoffe_literatur ?? []).map((l) => (
             <li key={i.slug + l.cid}>Ergänzt ({l.stoff} in {i.name}): {l.quelle}, <a className="underline" href={`https://doi.org/${l.doi}`} target="_blank" rel="noreferrer">doi:{l.doi}</a></li>
           )))}
